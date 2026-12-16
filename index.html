@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#162a45" />
+  <meta name="description" content="Aplikasi RK2RKAS — Penyusun Dokumen Resmi RKJM, RKT, dan RKAS berbasis Rapor Pendidikan, Profil Dapodik, File Contoh, dan File Prompt Skill." />
+  <title>RK2RKAS — Sistem Penyusun Dokumen RKJM, RKT & RKAS</title>
+
+  <!-- Manifest PWA Relatif Aman untuk GitHub Pages + Fallback Data URI -->
+  <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            serifDoc: ['"Times New Roman"', 'Times', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js untuk Grafik Progres & Donat di Beranda -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Ekstraktor File Client-Side: SheetJS (Excel/CSV), Mammoth (DOCX), PDF.js (PDF) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       6 TEMA WARNA GRADASI SAGE & NAVY (VARIABEL CSS DINAMIS)
+       ===================================================================== */
+    :root,
+    [data-theme="navy-sage-dual"] {
+      --grad-from: #162a45;
+      --grad-via: #2c5364;
+      --grad-to: #6d9483;
+      --accent-soft: rgba(109, 148, 131, 0.16);
+    }
+
+    [data-theme="navy-samudra"] {
+      --grad-from: #0f172a;
+      --grad-via: #1e3a5f;
+      --grad-to: #335c81;
+      --accent-soft: rgba(51, 92, 129, 0.16);
+    }
+
+    [data-theme="sage-harmoni"] {
+      --grad-from: #264236;
+      --grad-via: #466d5c;
+      --grad-to: #7fa28d;
+      --accent-soft: rgba(127, 162, 141, 0.18);
+    }
+
+    [data-theme="midnight-sage"] {
+      --grad-from: #0b1d33;
+      --grad-via: #1f4259;
+      --grad-to: #52796f;
+      --accent-soft: rgba(82, 121, 111, 0.16);
+    }
+
+    [data-theme="deep-forest-navy"] {
+      --grad-from: #112233;
+      --grad-via: #274c54;
+      --grad-to: #5c8374;
+      --accent-soft: rgba(92, 131, 116, 0.16);
+    }
+
+    [data-theme="soft-sage-slate"] {
+      --grad-from: #1e293b;
+      --grad-via: #416165;
+      --grad-to: #88a89d;
+      --accent-soft: rgba(136, 168, 157, 0.18);
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #eef4f2 0%, #f4f7f6 48%, #e9eff4 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    html.dark body {
+      background: radial-gradient(circle at top left, #0b1523 0%, #0f172a 55%, #111f24 100%);
+      color: #f1f5f9;
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark .glass-card {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Gradasi Tema Utama */
+    .theme-gradient {
+      background: linear-gradient(135deg, var(--grad-from) 0%, var(--grad-via) 52%, var(--grad-to) 100%);
+    }
+
+    .theme-gradient-text {
+      background: linear-gradient(135deg, var(--grad-from) 0%, var(--grad-via) 55%, var(--grad-to) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    html.dark .theme-gradient-text {
+      background: linear-gradient(135deg, #93c5fd 0%, #6ee7b7 55%, #a7f3d0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Efek Hover Navigasi Highlight & Transisi Halus */
+    .nav-hover-item {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-hover-item:hover {
+      transform: translateX(4px);
+      background-color: var(--accent-soft);
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.12);
+    }
+
+    .nav-hover-item.theme-gradient:hover {
+      filter: brightness(1.07);
+    }
+
+    .bottom-nav-item:hover {
+      transform: translateY(-2px);
+    }
+
+    .nav-active {
+      background: linear-gradient(135deg, var(--grad-from) 0%, var(--grad-via) 52%, var(--grad-to) 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 20px -6px rgba(22, 42, 69, 0.45);
+    }
+
+    .nav-active span,
+    .nav-active svg {
+      color: #ffffff !important;
+    }
+
+    /* =====================================================================
+       GAYA PRATINJAU KERTAS A4 / F4 DOKUMEN ADMINISTRASI RESMI
+       Standar: Times New Roman 12pt, Judul Bab 14pt Tebal, Spasi 1.5,
+       Ringkasan/Kutipan 1.0, Margin 4-3-3-3 cm, Justify, Indent 1.25 cm
+       ===================================================================== */
+    .a4-paper {
+      background: #ffffff;
+      color: #000000;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      padding: 3cm 3cm 3cm 4cm;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      text-align: justify;
+    }
+
+    .a4-paper.paper-f4 {
+      max-width: 215mm;
+      min-height: 330mm;
+    }
+
+    .a4-paper p {
+      margin-top: 0pt;
+      margin-bottom: 4pt;
+      line-height: 1.5;
+      text-align: justify;
+      text-indent: 1.25cm;
+    }
+
+    .a4-paper p.no-indent {
+      text-indent: 0;
+    }
+
+    .a4-paper h1 {
+      font-family: "Times New Roman", Times, serif;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    .a4-paper h2,
+    .a4-paper h2.bab-title {
+      font-family: "Times New Roman", Times, serif;
+      color: #000000;
+      font-size: 14pt;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      text-transform: uppercase;
+      margin-top: 0pt;
+      margin-bottom: 12pt; /* Spasi antarjudul bab dan isi 1 baris */
+    }
+
+    .a4-paper h3 {
+      font-family: "Times New Roman", Times, serif;
+      color: #000000;
+      font-size: 12pt;
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: left;
+      margin-top: 10pt;
+      margin-bottom: 4pt;
+    }
+
+    .a4-paper ol,
+    .a4-paper ul {
+      margin-top: 0pt;
+      margin-bottom: 6pt;
+      padding-left: 1.25cm;
+      line-height: 1.5;
+      text-align: justify;
+    }
+
+    .a4-paper li {
+      margin-bottom: 2pt;
+    }
+
+    /* Spasi 1,0 untuk abstrak / ringkasan data & kutipan panjang */
+    .a4-paper .doc-abstract,
+    .a4-paper .doc-summary,
+    .a4-paper blockquote,
+    .a4-paper .doc-quote {
+      line-height: 1.0;
+      font-size: 12pt;
+      text-align: justify;
+      margin-top: 4pt;
+      margin-bottom: 6pt;
+    }
+
+    .a4-paper .doc-abstract p,
+    .a4-paper .doc-summary p,
+    .a4-paper blockquote p,
+    .a4-paper .doc-quote p {
+      line-height: 1.0;
+      margin-top: 0pt;
+      margin-bottom: 3pt;
+    }
+
+    .a4-paper blockquote,
+    .a4-paper .doc-quote {
+      margin-left: 1.25cm;
+      padding-left: 10pt;
+      border-left: 2pt solid #334155;
+    }
+
+    .a4-paper table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8pt 0 12pt 0;
+      font-size: 11pt;
+      line-height: 1.15;
+    }
+
+    .a4-paper th,
+    .a4-paper td {
+      border: 1px solid #000000;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .a4-paper th {
+      background-color: #e2e8f0;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .a4-paper table.no-border,
+    .a4-paper table.no-border td {
+      border: none !important;
+    }
+
+    .a4-page-break {
+      border-top: 2px dashed #cbd5e1;
+      margin: 28px 0;
+      padding-top: 24px;
+    }
+
+    .doc-cover {
+      text-align: center;
+      border: 3px double #000000;
+      padding: 1.6cm 1.2cm;
+      min-height: 232mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .paper-f4 .doc-cover {
+      min-height: 265mm;
+    }
+
+    .doc-cover p {
+      text-align: center;
+      text-indent: 0;
+      margin-bottom: 4pt;
+    }
+
+    /* =====================================================================
+       ATURAN CETAK (@media print) — HANYA MENCETAK DOKUMEN RESMI A4 / F4
+       ===================================================================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print,
+      #sidebar-desktop,
+      #bottom-nav-mobile,
+      #topbar-header,
+      #toast-container,
+      #modal-backdrop,
+      #login-screen {
+        display: none !important;
+      }
+      #main-content-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      .a4-paper,
+      .a4-paper.paper-f4 {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        border-radius: 0 !important;
+      }
+      .a4-page-break {
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        page-break-before: always;
+        break-before: page;
+      }
+      .doc-cover {
+        min-height: 230mm;
+      }
+      .paper-f4 .doc-cover {
+        min-height: 262mm;
+      }
+    }
+  </style>
+
+  <!-- Style Dinamis Ukuran Kertas Cetak (@page A4 atau F4, Margin 3cm 3cm 3cm 4cm) -->
+  <style id="dynamic-page-size-style">
+    @page { size: 210mm 297mm; margin: 3cm 3cm 3cm 4cm; }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-600 selection:text-white">
+  <div id="app-root">
+    <!-- ===================================================================
+         HALAMAN LOGIN (HYBRID: ADMIN SUPABASE AUTH & TIM PENGEMBANG)
+         =================================================================== -->
+    <section id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-2 theme-gradient"></div>
+
+        <!-- Banner Mode Preview (Hanya tampil jika IS_PREVIEW = true) -->
+        <div id="login-preview-banner" class="hidden mb-5 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-300/60 dark:border-amber-600/40 p-3.5 text-xs text-amber-900 dark:text-amber-200">
+          <div class="flex items-center gap-2 font-bold mb-1">
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            Mode Preview Aktif (Uji Coba Lokal)
+          </div>
+          <p class="opacity-90 leading-relaxed">Gunakan tombol pintas di bawah untuk menguji aplikasi lengkap. Ubah <code class="font-mono font-bold">IS_PREVIEW = false</code> saat deploy ke Supabase.</p>
+        </div>
+
+        <div class="flex flex-col items-center text-center mb-6">
+          <div id="login-logo-wrap" class="w-16 h-16 rounded-2xl theme-gradient flex items-center justify-center text-white shadow-lg mb-3 overflow-hidden">
+            <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <h1 class="font-display text-2xl font-extrabold tracking-tight theme-gradient-text">Aplikasi RK2RKAS</h1>
+          <p id="login-school-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Penyusun Dokumen Resmi RKJM, RKT &amp; RKAS Berbasis Rapor Pendidikan
+          </p>
+        </div>
+
+        <!-- Tab Pilih Mode Login Hybrid -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-800/80 mb-5">
+          <button type="button" id="tab-login-admin" onclick="switchLoginRole('admin')" class="nav-hover-item nav-active py-2.5 px-3 rounded-xl text-xs font-bold transition">
+            Admin (Auth)
+          </button>
+          <button type="button" id="tab-login-tim" onclick="switchLoginRole('tim')" class="nav-hover-item py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+            Tim Pengembang
+          </button>
+        </div>
+
+        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label id="login-id-label" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Email Admin Supabase</label>
+            <input id="login-identifier" type="email" required placeholder="admin@sekolah.sch.id" class="w-full px-4 py-3 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Kata Sandi</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <button type="submit" id="btn-login-submit" class="nav-hover-item w-full py-3.5 rounded-xl theme-gradient text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2">
+            <span>Masuk ke RK2RKAS</span>
+          </button>
+        </form>
+
+        <!-- Tombol Pintas Quick Login (Hanya tampil jika IS_PREVIEW = true) -->
+        <div id="login-preview-actions" class="hidden mt-5 pt-5 border-t border-slate-200 dark:border-slate-700/70">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center mb-3">Akses Cepat Uji Coba</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="quickPreviewLogin('admin')" class="nav-hover-item py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:border-teal-600">
+              Masuk Admin
+            </button>
+            <button type="button" onclick="quickPreviewLogin('tim')" class="nav-hover-item py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold hover:border-teal-600">
+              Masuk Tim
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SHELL UTAMA APLIKASI (SIDEBAR DESKTOP + BOTTOM BAR MOBILE)
+         =================================================================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+      <!-- SIDEBAR DESKTOP -->
+      <aside id="sidebar-desktop" class="no-print hidden md:flex md:flex-col w-72 fixed inset-y-0 left-0 z-30 glass-card border-r border-slate-200/70 dark:border-slate-800/80 p-4 justify-between">
+        <div class="space-y-6 overflow-y-auto pr-1">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60">
+            <div id="sidebar-logo" class="w-11 h-11 rounded-xl theme-gradient flex items-center justify-center text-white shrink-0 overflow-hidden shadow">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-display font-extrabold text-base leading-tight theme-gradient-text truncate">RK2RKAS</div>
+              <div id="sidebar-school-name" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Dokumen Administrasi</div>
+            </div>
+          </div>
+
+          <!-- Navigasi Utama -->
+          <nav class="space-y-1.5" aria-label="Navigasi Utama">
+            <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Menu Dokumen</p>
+            <button data-nav="beranda" onclick="navigateTo('beranda')" class="nav-hover-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <span class="w-5 h-5 shrink-0 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/></svg>
+              </span>
+              <span>1. Beranda &amp; Progres</span>
+            </button>
+            <button data-nav="rkjm" onclick="navigateTo('rkjm')" class="nav-hover-item w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <span class="flex items-center gap-3">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>2. Dokumen RKJM</span>
+              </span>
+              <span id="badge-prog-rkjm" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200">0%</span>
+            </button>
+            <button data-nav="rkt" onclick="navigateTo('rkt')" class="nav-hover-item w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <span class="flex items-center gap-3">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>3. Dokumen RKT</span>
+              </span>
+              <span id="badge-prog-rkt" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200">0%</span>
+            </button>
+            <button data-nav="rkas" onclick="navigateTo('rkas')" class="nav-hover-item w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <span class="flex items-center gap-3">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span>4. Dokumen RKAS</span>
+              </span>
+              <span id="badge-prog-rkas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200">0%</span>
+            </button>
+            <button data-nav="pengaturan" onclick="navigateTo('pengaturan')" class="nav-hover-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 dark:text-slate-200">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>5. Pengaturan</span>
+            </button>
+          </nav>
+
+          <!-- Kartu Status Profil Dapodik Bersama -->
+          <div class="p-3.5 rounded-2xl border border-dashed border-teal-600/40 bg-teal-50/60 dark:bg-teal-950/30">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold text-teal-900 dark:text-teal-200">Profil Dapodik</span>
+              <span id="sidebar-dapodik-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Belum Ada</span>
+            </div>
+            <p id="sidebar-dapodik-filename" class="text-[11px] text-slate-600 dark:text-slate-300 truncate mb-2">Unggah Profil Satuan Pendidikan</p>
+            <button onclick="openDapodikQuickUpload()" class="nav-hover-item w-full py-1.5 px-2.5 rounded-xl bg-white/90 dark:bg-slate-800 text-[11px] font-bold text-teal-800 dark:text-teal-300 border border-teal-600/30">
+              Unggah / Perbarui Dapodik
+            </button>
+          </div>
+        </div>
+
+        <!-- Footer User Info & Logout -->
+        <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="sidebar-user-name" class="text-xs font-bold truncate">Pengguna</div>
+            <div id="sidebar-user-role" class="text-[10px] text-slate-500 uppercase tracking-wider">Role</div>
+          </div>
+          <button onclick="handleLogout()" title="Keluar" class="nav-hover-item p-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- KONTEN UTAMA -->
+      <div id="main-content-wrapper" class="flex-1 md:ml-72 flex flex-col min-h-screen pb-24 md:pb-8">
+        <!-- TOPBAR HEADER -->
+        <header id="topbar-header" class="no-print sticky top-0 z-20 glass-card border-b border-slate-200/70 dark:border-slate-800/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="mobile-header-logo" class="md:hidden w-9 h-9 rounded-xl theme-gradient flex items-center justify-center text-white shrink-0 overflow-hidden">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="topbar-title" class="font-display font-extrabold text-base sm:text-lg truncate">Beranda Progres Dokumen</h2>
+              <div class="flex items-center gap-2">
+                <span id="topbar-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Sinkronisasi RKJM → RKT → RKAS</span>
+                <span id="topbar-preview-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">PREVIEW</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Tombol Mute / Unmute SoundFX -->
+            <button id="btn-sound-toggle" onclick="toggleSoundFX()" title="Aktif/Nonaktifkan Sound Effect" class="nav-hover-item p-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">
+              <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              <svg id="icon-sound-off" class="w-4 h-4 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+            </button>
+            <!-- Tombol Dark/Light Mode -->
+            <button onclick="toggleDarkMode()" title="Mode Gelap / Terang" class="nav-hover-item p-2.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">
+              <svg id="icon-theme-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg id="icon-theme-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+            <!-- Tombol Keluar (Mobile) -->
+            <button onclick="handleLogout()" title="Keluar" class="md:hidden nav-hover-item p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- AREA KONTEN HALAMAN DINAMIS -->
+        <main id="page-container" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+          <!-- Diisi dinamis oleh JS -->
+        </main>
+      </div>
+
+      <!-- BOTTOM NAVIGATION BAR (KHUSUS MOBILE) -->
+      <nav id="bottom-nav-mobile" class="no-print md:hidden fixed bottom-3 left-3 right-3 z-30 glass-card rounded-2xl px-2 py-1.5 grid grid-cols-5 gap-1 shadow-xl">
+        <button data-nav="beranda" onclick="navigateTo('beranda')" class="nav-hover-item bottom-nav-item flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm10 8h8V11h-8v10zM3 21h8v-6H3v6zm10-18v6h8V3h-8z"/></svg>
+          <span>Beranda</span>
+        </button>
+        <button data-nav="rkjm" onclick="navigateTo('rkjm')" class="nav-hover-item bottom-nav-item flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>RKJM</span>
+        </button>
+        <button data-nav="rkt" onclick="navigateTo('rkt')" class="nav-hover-item bottom-nav-item flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>RKT</span>
+        </button>
+        <button data-nav="rkas" onclick="navigateTo('rkas')" class="nav-hover-item bottom-nav-item flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span>RKAS</span>
+        </button>
+        <button data-nav="pengaturan" onclick="navigateTo('pengaturan')" class="nav-hover-item bottom-nav-item flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-bold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Setelan</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="no-print fixed top-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- CUSTOM MODAL DIALOG (Pengganti alert/confirm, Upload Dapodik & Visi Misi) -->
+    <div id="modal-backdrop" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="modal-box" class="glass-card rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200/70 dark:border-slate-700">
+        <!-- Diisi dinamis -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LOGIKA APLIKASI RK2RKAS (ES MODULE + SUPABASE + PWA + FILE SKILL)
+       ===================================================================== -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    /* =====================================================================
+       1. KONFIGURASI DEPLOYMENT & SUPABASE (SAKLAR IS_PREVIEW)
+       ===================================================================== */
+    const IS_PREVIEW = false; // Ubah ke false saat deploy produksi agar 100% terhubung ke Supabase & mode preview hilang total
+    const SUPABASE_URL = "https://idvmdczkevellwrmktgt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_-cwa8uOv9Br8E9Jn7lKSRQ_Uqk7aBRh";
+    const STORAGE_BUCKET = "rk2rkas-files";
+
+    let supabase = null;
+    if (!IS_PREVIEW) {
+      supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    // Konfigurasi Worker PDF.js
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    /* =====================================================================
+       2. DAFTAR 6 TEMA GRADASI SAGE & NAVY
+       ===================================================================== */
+    const GRADIENT_THEMES = [
+      { id: 'navy-samudra', name: 'Navy Samudra', desc: 'Deep Navy ke Ocean Blue', from: '#0f172a', via: '#1e3a5f', to: '#335c81' },
+      { id: 'sage-harmoni', name: 'Sage Harmoni', desc: 'Forest Sage ke Soft Moss', from: '#264236', via: '#466d5c', to: '#7fa28d' },
+      { id: 'navy-sage-dual', name: 'Navy-Sage Dual', desc: 'Paduan Navy & Sage Utama', from: '#162a45', via: '#2c5364', to: '#6d9483' },
+      { id: 'midnight-sage', name: 'Midnight Sage', desc: 'Midnight Blue ke Pine Sage', from: '#0b1d33', via: '#1f4259', to: '#52796f' },
+      { id: 'deep-forest-navy', name: 'Deep Forest Navy', desc: 'Navy Gelap ke Fresh Sage', from: '#112233', via: '#274c54', to: '#5c8374' },
+      { id: 'soft-sage-slate', name: 'Soft Sage Slate', desc: 'Slate Navy ke Pale Sage', from: '#1e293b', via: '#416165', to: '#88a89d' }
+    ];
+
+    /* =====================================================================
+       3. MESIN SOUND EFFECT LEMBUT (WEB AUDIO API — 100% OFFLINE)
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      let lastHoverTime = 0;
+      let lastHoverEl = null;
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freqStart, freqEnd, duration, volume = 0.04, type = 'sine', delay = 0) {
+        const audio = ensureCtx();
+        if (!audio) return;
+        try {
+          const now = audio.currentTime + delay;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, now);
+          osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {}
+      }
+
+      return {
+        setEnabled(val) { enabled = !!val; },
+        isEnabled() { return enabled; },
+        hover(targetEl) {
+          if (!enabled) return;
+          const now = Date.now();
+          if (targetEl === lastHoverEl && now - lastHoverTime < 220) return;
+          if (now - lastHoverTime < 75) return; // Anti-spam jeda minimal 75ms
+          lastHoverTime = now;
+          lastHoverEl = targetEl;
+          playTone(540, 680, 0.055, 0.022, 'sine');
+        },
+        click() {
+          playTone(430, 310, 0.065, 0.035, 'triangle');
+        },
+        success() {
+          playTone(523.25, 523.25, 0.11, 0.035, 'sine', 0);
+          playTone(659.25, 659.25, 0.11, 0.035, 'sine', 0.08);
+          playTone(783.99, 880.00, 0.16, 0.04, 'sine', 0.16);
+        },
+        warn() {
+          playTone(300, 220, 0.14, 0.04, 'triangle', 0);
+        }
+      };
+    })();
+
+    // Pemicu otomatis SoundFX hover & klik untuk elemen navigasi
+    document.addEventListener('pointerover', (e) => {
+      const btn = e.target.closest('.nav-hover-item');
+      if (btn) SoundFX.hover(btn);
+    });
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-hover-item, button');
+      if (btn) SoundFX.click();
+    });
+
+    /* =====================================================================
+       4. STATE APLIKASI & DATA DUMMY MINIMALIS (HANYA AKTIF JIKA IS_PREVIEW=true)
+       ===================================================================== */
+    const DEFAULT_SETTINGS = {
+      id: 1,
+      nama_sekolah: '',
+      npsn: '',
+      alamat: '',
+      kabupaten: '',
+      provinsi: '',
+      tahun_pelajaran: '2026/2027',
+      periode_rkjm: '2026 - 2030',
+      visi_sekolah: '',
+      misi_sekolah: '',
+      ukuran_kertas: 'A4',
+      kepala_sekolah: '',
+      nip_kepala: '',
+      bendahara: '',
+      nip_bendahara: '',
+      ketua_komite: '',
+      pengawas_pembina: '',
+      nip_pengawas: '',
+      logo_base64: '',
+      theme_id: 'navy-sage-dual',
+      dark_mode: false,
+      sound_enabled: true,
+      ai_api_key: ''
+    };
+
+    const state = {
+      user: null,
+      loginMode: 'admin',
+      currentPage: 'beranda',
+      subTabs: { rkjm: 'bahan', rkt: 'bahan', rkas: 'bahan' },
+      settings: { ...DEFAULT_SETTINGS },
+      usersTim: [],
+      skills: { rkjm: null, rkt: null, rkas: null },
+      files: [],
+      documents: { rkjm: null, rkt: null, rkas: null },
+      rkasItems: [],
+      charts: { bar: null, donut: null },
+      isGenerating: false
+    };
+
+    function initPreviewDummyData() {
+      if (!IS_PREVIEW) return;
+
+      state.settings = {
+        ...DEFAULT_SETTINGS,
+        nama_sekolah: 'SD Negeri 01 Harapan Bangsa',
+        npsn: '40301234',
+        alamat: 'Jl. Pendidikan No. 12, Kec. Sukamaju',
+        kabupaten: 'Kabupaten Luwu Utara',
+        provinsi: 'Sulawesi Selatan',
+        tahun_pelajaran: '2026/2027',
+        periode_rkjm: '2026 - 2030',
+        visi_sekolah: 'Terwujudnya peserta didik yang beriman, bertakwa, bernalar kritis, unggul dalam literasi dan numerasi, serta berwawasan lingkungan.',
+        misi_sekolah: 'Menyelenggarakan pembelajaran berdiferensiasi yang menguatkan literasi, numerasi, dan karakter Profil Pelajar Pancasila.\nMengoptimalkan komunitas belajar pendidik secara berkelanjutan berbasis analisis Rapor Pendidikan.\nMewujudkan tata kelola sekolah yang transparan, akuntabel, ramah anak, dan berbasis digital.',
+        ukuran_kertas: 'A4',
+        kepala_sekolah: 'Dra. Siti Rahmawati, M.Pd.',
+        nip_kepala: '19720514 199802 2 001',
+        bendahara: 'Ahmad Fauzi, S.Pd.',
+        nip_bendahara: '19860821 201101 1 004',
+        ketua_komite: 'H. Bambang Sutrisno',
+        pengawas_pembina: 'Drs. Hendra Wijaya, M.Si.',
+        nip_pengawas: '19681103 199403 1 007',
+        theme_id: 'navy-sage-dual',
+        dark_mode: false,
+        sound_enabled: true
+      };
+
+      state.usersTim = [
+        { id: 'tim-1', username: 'bendahara', password: '123', nama_lengkap: 'Ahmad Fauzi, S.Pd.', jabatan: 'Bendahara BOS', aktif: true }
+      ];
+
+      state.files = [
+        {
+          id: 'file-dapodik-1',
+          modul: 'dapodik',
+          kategori: 'profil_dapodik',
+          nama_file: 'Profil_Satuan_Pendidikan_Dapodik_2026.xlsx',
+          file_url: '#',
+          storage_path: '',
+          ukuran_kb: 48,
+          ekstrak_teks: 'Profil Satuan Pendidikan (Dapodik 2026): SD Negeri 01 Harapan Bangsa, NPSN 40301234, Akreditasi A, Kurikulum Merdeka. Jumlah Peserta Didik: 248 siswa (126 L, 122 P), Jumlah Rombel: 12 Rombel, Jumlah PTK: 18 orang (1 Kepala Sekolah, 14 Guru, 3 Tendik). Sarpras: 12 Ruang Kelas Baik, 1 Perpustakaan, 1 Lab Komputer (18 unit Chromebook), Sanitasi Layak.'
+        },
+        {
+          id: 'file-skill-rkjm-1',
+          modul: 'rkjm',
+          kategori: 'prompt_skill',
+          nama_file: 'Skill_Penyusunan_RKJM_PBD.md',
+          file_url: '#',
+          storage_path: '',
+          ukuran_kb: 6,
+          ekstrak_teks: 'INSTRUKSI SKILL RKJM: Susun Dokumen RKJM 4 Tahunan lengkap dan formal (Cover, Lembar Pengesahan, Kata Pengantar, Daftar Isi, BAB I Pendahuluan, BAB II Profil Satuan Pendidikan dari Dapodik & Analisis Rapor Pendidikan, BAB III Visi Misi & Tujuan Sekolah sesuai input resmi, BAB IV Matriks Program Strategis 4 Tahunan per SNP/PBD, BAB V Rencana Pendanaan 4 Tahun, BAB VI Penutup). Gunakan data nyata dari File Rapor Pendidikan dan ikuti struktur File Contoh.'
+        },
+        {
+          id: 'file-skill-rkt-1',
+          modul: 'rkt',
+          kategori: 'prompt_skill',
+          nama_file: 'Skill_Penyusunan_RKT_IRB.md',
+          file_url: '#',
+          storage_path: '',
+          ukuran_kb: 5,
+          ekstrak_teks: 'INSTRUKSI SKILL RKT: Susun Dokumen RKT 1 Tahunan lengkap berbasis metode Identifikasi-Refleksi-Benahi (IRB) dari Rapor Pendidikan, selaras dengan Visi Misi Sekolah, Profil Dapodik, dan format File Contoh RKT.'
+        },
+        {
+          id: 'file-rapor-rkjm-1',
+          modul: 'rkjm',
+          kategori: 'rapor_pendidikan',
+          nama_file: 'Unduhan_Rapor_Pendidikan_2026.xlsx',
+          file_url: '#',
+          storage_path: '',
+          ukuran_kb: 112,
+          ekstrak_teks: 'Capaian Rapor Pendidikan 2026: A.1 Kemampuan Literasi 76,5% (Baik, naik 4,2%), A.2 Kemampuan Numerasi 61,2% (Sedang - Prioritas Benahi), A.3 Karakter 72,0% (Baik), D.1 Kualitas Pembelajaran 64,8% (Sedang - Perlu Penguatan Metode Interaktif), D.4 Iklim Keamanan 79,4% (Baik). Rekomendasi PBD: Pelatihan numerasi kontekstual melalui Kombel, pengadaan buku teks/nonteks numerasi, dan supervisi akademik berkala.'
+        },
+        {
+          id: 'file-contoh-rkjm-1',
+          modul: 'rkjm',
+          kategori: 'file_contoh',
+          nama_file: 'Contoh_Dokumen_RKJM_Resmi.docx',
+          file_url: '#',
+          storage_path: '',
+          ukuran_kb: 86,
+          ekstrak_teks: 'Struktur File Contoh RKJM: Halaman Judul berlogo, Lembar Pengesahan 3 pihak (Kepala Sekolah, Komite, Pengawas Pembina), Kata Pengantar, Daftar Isi, BAB I Pendahuluan (Latar Belakang, Dasar Hukum, Tujuan, Sasaran), BAB II Profil Sekolah & Hasil Rapor Pendidikan, BAB III Visi Misi & Tujuan, BAB IV Program Kerja 4 Tahunan per 8 SNP dalam bentuk matriks tabel, BAB V Rencana Pembiayaan 4 Tahun, BAB VI Penutup.'
+        }
+      ];
+
+      state.rkasItems = [
+        {
+          id: 'rkas-1',
+          kode_kegiatan: '04.06.01',
+          kode_rekening: '5.1.02.01.01.0024',
+          standar_snp: 'Pengembangan Profesi PTK',
+          indikator_rapor: 'A.2 Numerasi & D.1 Kualitas Pembelajaran',
+          uraian: 'Workshop Komunitas Belajar Peningkatan Numerasi Kontekstual',
+          volume: 2,
+          satuan: 'Kegiatan',
+          harga_satuan: 3500000,
+          tw1: 3500000,
+          tw2: 0,
+          tw3: 3500000,
+          tw4: 0,
+          total: 7000000,
+          sumber_dana: 'BOS Reguler'
+        },
+        {
+          id: 'rkas-2',
+          kode_kegiatan: '05.02.03',
+          kode_rekening: '5.2.05.01.01.0001',
+          standar_snp: 'Sarana dan Prasarana',
+          indikator_rapor: 'A.1 Kemampuan Literasi',
+          uraian: 'Pengadaan Buku Pengayaan Literasi & Alat Peraga Numerasi',
+          volume: 120,
+          satuan: 'Eksemplar',
+          harga_satuan: 65000,
+          tw1: 0,
+          tw2: 7800000,
+          tw3: 0,
+          tw4: 0,
+          total: 7800000,
+          sumber_dana: 'BOS Reguler'
+        }
+      ];
+
+      state.documents.rkjm = {
+        id: 'doc-rkjm-preview',
+        modul: 'rkjm',
+        nomor_dokumen: '421.2/018/RKJM/2026',
+        tanggal_pengesahan: '2026-07-14',
+        judul_dokumen: 'RENCANA KERJA JANGKA MENENGAH (RKJM) 2026 - 2030',
+        status_dokumen: 'Final',
+        konten_html: buildFallbackDocumentHTML('rkjm'),
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    /* =====================================================================
+       5. UTILITAS UI: TOAST, MODAL, FORMAT RUPIAH & ESCAPE HTML
+       ===================================================================== */
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warn: 'bg-amber-500 text-slate-950',
+        info: 'theme-gradient text-white'
+      };
+      if (type === 'success') SoundFX.success();
+      if (type === 'warn' || type === 'error') SoundFX.warn();
+
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-300 translate-x-6 opacity-0 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-x-6', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('translate-x-6', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+    window.closeModal = closeModal;
+
+    function showConfirmModal(title, desc, onConfirm) {
+      openModal(`
+        <h3 class="font-display font-bold text-lg mb-2">${escapeHtml(title)}</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">${escapeHtml(desc)}</p>
+        <div class="flex justify-end gap-2.5">
+          <button onclick="closeModal()" class="nav-hover-item px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Batal</button>
+          <button id="modal-confirm-yes" class="nav-hover-item px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow">Ya, Lanjutkan</button>
+        </div>
+      `);
+      document.getElementById('modal-confirm-yes').onclick = async () => {
+        closeModal();
+        await onConfirm();
+      };
+    }
+
+    /* =====================================================================
+       6. PENGELOLA TEMA, DARK MODE & LOGO AUTO-KOMPRESI CANVAS
+       ===================================================================== */
+    function applyThemeAndPreferences() {
+      const html = document.documentElement;
+      html.setAttribute('data-theme', state.settings.theme_id || 'navy-sage-dual');
+      if (state.settings.dark_mode) {
+        html.classList.add('dark');
+        document.getElementById('icon-theme-sun')?.classList.remove('hidden');
+        document.getElementById('icon-theme-moon')?.classList.add('hidden');
+      } else {
+        html.classList.remove('dark');
+        document.getElementById('icon-theme-sun')?.classList.add('hidden');
+        document.getElementById('icon-theme-moon')?.classList.remove('hidden');
+      }
+
+      SoundFX.setEnabled(state.settings.sound_enabled !== false);
+      const onIcon = document.getElementById('icon-sound-on');
+      const offIcon = document.getElementById('icon-sound-off');
+      if (SoundFX.isEnabled()) {
+        onIcon?.classList.remove('hidden');
+        offIcon?.classList.add('hidden');
+      } else {
+        onIcon?.classList.add('hidden');
+        offIcon?.classList.remove('hidden');
+      }
+
+      const schoolName = state.settings.nama_sekolah || 'Sekolah Belum Diatur';
+      const sbName = document.getElementById('sidebar-school-name');
+      if (sbName) sbName.textContent = schoolName;
+
+      const logoHtml = state.settings.logo_base64
+        ? `<img src="${state.settings.logo_base64}" alt="Logo Sekolah" class="w-full h-full object-contain bg-white p-0.5" />`
+        : `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>`;
+      ['sidebar-logo', 'mobile-header-logo', 'login-logo-wrap'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = logoHtml;
+      });
+
+      updateDynamicPrintPageStyle();
+      updateSidebarBadges();
+    }
+
+    function updateDynamicPrintPageStyle() {
+      const styleEl = document.getElementById('dynamic-page-size-style');
+      if (!styleEl) return;
+      const isF4 = (state.settings.ukuran_kertas || 'A4') === 'F4';
+      // A4 = 210mm x 297mm | F4 (Folio) = 215mm x 330mm | Margin Kiri 4cm, Atas/Kanan/Bawah 3cm
+      styleEl.textContent = `@page { size: ${isF4 ? '215mm 330mm' : '210mm 297mm'}; margin: 3cm 3cm 3cm 4cm; }`;
+    }
+
+    window.changePaperSize = async function (size) {
+      state.settings.ukuran_kertas = size === 'F4' ? 'F4' : 'A4';
+      updateDynamicPrintPageStyle();
+      await saveSettingsToDB(true);
+      renderCurrentPage();
+      showToast(`Ukuran kertas dokumen diatur ke ${state.settings.ukuran_kertas} (Margin 4-3-3-3 cm).`, 'success');
+    };
+
+    function compressLogoImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 220;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/png', 0.85));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleUploadLogo = async function (inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressLogoImage(file);
+        state.settings.logo_base64 = compressed;
+        applyThemeAndPreferences();
+        await saveSettingsToDB(true);
+        renderCurrentPage();
+        showToast('Logo sekolah berhasil diperbarui & dikompresi.', 'success');
+      } catch (err) {
+        showToast('Gagal memproses file gambar logo.', 'error');
+      }
+      inputEl.value = '';
+    };
+
+    window.removeCustomLogo = async function () {
+      state.settings.logo_base64 = '';
+      applyThemeAndPreferences();
+      await saveSettingsToDB(true);
+      renderCurrentPage();
+      showToast('Logo kustom dihapus.', 'info');
+    };
+
+    window.toggleSoundFX = async function () {
+      state.settings.sound_enabled = !SoundFX.isEnabled();
+      applyThemeAndPreferences();
+      await saveSettingsToDB(true);
+      showToast(state.settings.sound_enabled ? 'Sound effect aktif' : 'Sound effect dimatikan', 'info');
+    };
+
+    window.toggleDarkMode = async function () {
+      state.settings.dark_mode = !state.settings.dark_mode;
+      applyThemeAndPreferences();
+      await saveSettingsToDB(true);
+      if (state.currentPage === 'beranda') renderBerandaCharts();
+    };
+
+    window.selectGradientTheme = async function (themeId) {
+      state.settings.theme_id = themeId;
+      applyThemeAndPreferences();
+      await saveSettingsToDB(true);
+      if (state.currentPage === 'pengaturan') renderCurrentPage();
+      if (state.currentPage === 'beranda') renderBerandaCharts();
+      const found = GRADIENT_THEMES.find((t) => t.id === themeId);
+      showToast(`Tema diubah ke ${found?.name || themeId}`, 'success');
+    };
+
+    /* =====================================================================
+       7. EKSTRAKTOR TEKS FILE OTOMATIS (EXCEL/CSV, DOCX, PDF, TXT)
+       ===================================================================== */
+    async function extractFileText(file) {
+      const name = file.name.toLowerCase();
+      try {
+        if ((name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.csv')) && window.XLSX) {
+          const buf = await file.arrayBuffer();
+          const wb = window.XLSX.read(buf, { type: 'array' });
+          let combined = '';
+          wb.SheetNames.slice(0, 5).forEach((sheetName) => {
+            const ws = wb.Sheets[sheetName];
+            const csv = window.XLSX.utils.sheet_to_csv(ws, { blankrows: false });
+            if (csv.trim()) combined += `\n--- SHEET: ${sheetName} ---\n` + csv.slice(0, 4500);
+          });
+          return combined.trim().slice(0, 12000) || `File spreadsheet ${file.name} berhasil dibaca.`;
+        }
+        if (name.endsWith('.docx') && window.mammoth) {
+          const buf = await file.arrayBuffer();
+          const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+          return (res.value || '').trim().slice(0, 12000) || `Dokumen Word ${file.name} berhasil dibaca.`;
+        }
+        if (name.endsWith('.pdf') && window.pdfjsLib) {
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          let fullText = '';
+          const maxPages = Math.min(pdf.numPages, 12);
+          for (let i = 1; i <= maxPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            fullText += `\n[Halaman ${i}] ` + content.items.map((it) => it.str).join(' ');
+          }
+          return fullText.trim().slice(0, 12000) || `Dokumen PDF ${file.name} berhasil dibaca.`;
+        }
+        const plain = await file.text();
+        return plain.trim().slice(0, 12000);
+      } catch (err) {
+        return `Lampiran "${file.name}" (${Math.max(1, Math.round(file.size / 1024))} KB) berhasil diunggah. Anda dapat menambahkan ringkasan isi secara manual di kolom ekstraksi.`;
+      }
+    }
+
+    /* =====================================================================
+       8. LAPISAN DATA SUPABASE (CRUD REAL SAAT IS_PREVIEW=false)
+       ===================================================================== */
+    async function loadAllDataFromSupabase() {
+      if (IS_PREVIEW) return;
+      try {
+        const { data: setRows } = await supabase.from('app_settings').select('*').limit(1);
+        if (setRows && setRows.length > 0) {
+          state.settings = { ...DEFAULT_SETTINGS, ...setRows[0] };
+        }
+        const { data: timRows } = await supabase.from('users_tim').select('*').order('created_at', { ascending: false });
+        state.usersTim = timRows || [];
+
+        const { data: skillRows } = await supabase.from('modul_skills').select('*');
+        state.skills = { rkjm: null, rkt: null, rkas: null };
+        (skillRows || []).forEach((row) => {
+          if (['rkjm', 'rkt', 'rkas'].includes(row.modul)) state.skills[row.modul] = row;
+        });
+
+        const { data: fileRows } = await supabase.from('dokumen_files').select('*').order('created_at', { ascending: false });
+        state.files = fileRows || [];
+
+        const { data: docRows } = await supabase.from('dokumen_naskah').select('*');
+        state.documents = { rkjm: null, rkt: null, rkas: null };
+        (docRows || []).forEach((row) => {
+          if (['rkjm', 'rkt', 'rkas'].includes(row.modul)) state.documents[row.modul] = row;
+        });
+
+        const { data: rkasRows } = await supabase.from('rkas_items').select('*').order('created_at', { ascending: true });
+        state.rkasItems = rkasRows || [];
+      } catch (err) {
+        showToast('Gagal memuat sebagian data Supabase: ' + (err.message || err), 'error');
+      }
+    }
+
+    async function saveSettingsToDB(silent = false) {
+      if (IS_PREVIEW) {
+        if (!silent) showToast('Pengaturan tersimpan (Mode Preview).', 'success');
+        return;
+      }
+      try {
+        const payload = { ...state.settings, id: 1, updated_at: new Date().toISOString() };
+        const { error } = await supabase.from('app_settings').upsert(payload, { onConflict: 'id' });
+        if (error) throw error;
+        if (!silent) showToast('Pengaturan berhasil disimpan ke Supabase.', 'success');
+      } catch (err) {
+        showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
+      }
+    }
+
+    async function uploadFileToModule(modul, kategori, fileObj) {
+      if (!fileObj) return;
+      showToast(`Membaca & mengekstrak "${fileObj.name}"...`, 'info');
+      const ekstrak_teks = await extractFileText(fileObj);
+      const ukuran_kb = Math.max(1, Math.round(fileObj.size / 1024));
+
+      if (IS_PREVIEW) {
+        const newRec = {
+          id: 'f-' + Date.now(),
+          modul,
+          kategori,
+          nama_file: fileObj.name,
+          file_url: URL.createObjectURL(fileObj),
+          storage_path: '',
+          ukuran_kb,
+          ekstrak_teks,
+          uploaded_by: state.user?.name || 'Admin',
+          created_at: new Date().toISOString()
+        };
+        if (kategori === 'profil_dapodik') {
+          state.files = state.files.filter((f) => f.kategori !== 'profil_dapodik');
+        }
+        state.files.unshift(newRec);
+        updateSidebarBadges();
+        renderCurrentPage();
+        showToast(`File "${fileObj.name}" berhasil dibaca & disimpan.`, 'success');
+        return;
+      }
+
+      try {
+        const safeName = fileObj.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const storagePath = `${modul}/${kategori}/${Date.now()}_${safeName}`;
+        const { error: upErr } = await supabase.storage.from(STORAGE_BUCKET).upload(storagePath, fileObj, { upsert: true });
+        if (upErr) throw upErr;
+        const { data: pubData } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+
+        const rowPayload = {
+          modul,
+          kategori,
+          nama_file: fileObj.name,
+          file_url: pubData?.publicUrl || '',
+          storage_path: storagePath,
+          ukuran_kb,
+          ekstrak_teks,
+          uploaded_by: state.user?.name || 'Admin'
+        };
+        const { data: inserted, error: dbErr } = await supabase.from('dokumen_files').insert(rowPayload).select().single();
+        if (dbErr) throw dbErr;
+        state.files.unshift(inserted);
+        updateSidebarBadges();
+        renderCurrentPage();
+        showToast(`File "${fileObj.name}" tersimpan di Supabase Storage.`, 'success');
+      } catch (err) {
+        showToast('Gagal mengunggah file ke Supabase: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteFileById(fileId) {
+      const target = state.files.find((f) => f.id === fileId);
+      if (!target) return;
+      if (IS_PREVIEW) {
+        state.files = state.files.filter((f) => f.id !== fileId);
+        updateSidebarBadges();
+        renderCurrentPage();
+        showToast('File dihapus.', 'info');
+        return;
+      }
+      try {
+        if (target.storage_path) {
+          await supabase.storage.from(STORAGE_BUCKET).remove([target.storage_path]);
+        }
+        const { error } = await supabase.from('dokumen_files').delete().eq('id', fileId);
+        if (error) throw error;
+        state.files = state.files.filter((f) => f.id !== fileId);
+        updateSidebarBadges();
+        renderCurrentPage();
+        showToast('File dihapus dari Supabase.', 'success');
+      } catch (err) {
+        showToast('Gagal menghapus file: ' + err.message, 'error');
+      }
+    }
+
+    async function updateFileExtractText(fileId, newText) {
+      const target = state.files.find((f) => f.id === fileId);
+      if (!target) return;
+      target.ekstrak_teks = newText;
+      if (!IS_PREVIEW) {
+        const { error } = await supabase.from('dokumen_files').update({ ekstrak_teks: newText }).eq('id', fileId);
+        if (error) { showToast('Gagal memperbarui ekstrak: ' + error.message, 'error'); return; }
+      }
+      showToast('Ringkasan data ekstrak diperbarui.', 'success');
+    }
+
+    async function saveDocumentToDB(modul, docObj) {
+      const existing = state.documents[modul];
+      const payload = {
+        modul,
+        nomor_dokumen: docObj.nomor_dokumen || '',
+        tanggal_pengesahan: docObj.tanggal_pengesahan || new Date().toISOString().slice(0, 10),
+        judul_dokumen: docObj.judul_dokumen || `DOKUMEN ${modul.toUpperCase()}`,
+        konten_html: docObj.konten_html || '',
+        status_dokumen: docObj.status_dokumen || 'Draf',
+        updated_at: new Date().toISOString()
+      };
+      if (IS_PREVIEW) {
+        state.documents[modul] = { id: existing?.id || ('doc-' + modul), ...payload };
+        updateSidebarBadges();
+        return;
+      }
+      try {
+        if (existing?.id) {
+          const { data, error } = await supabase.from('dokumen_naskah').update(payload).eq('id', existing.id).select().single();
+          if (error) throw error;
+          state.documents[modul] = data;
+        } else {
+          const { data, error } = await supabase.from('dokumen_naskah').insert(payload).select().single();
+          if (error) throw error;
+          state.documents[modul] = data;
+        }
+        updateSidebarBadges();
+      } catch (err) {
+        showToast('Gagal menyimpan naskah dokumen: ' + err.message, 'error');
+      }
+    }
+
+    /* =====================================================================
+       9. KALKULASI PROGRES KELENGKAPAN DOKUMEN (UNTUK BERANDA CHART & DONAT)
+       ===================================================================== */
+    function getDapodikFile() {
+      return state.files.find((f) => f.kategori === 'profil_dapodik') || null;
+    }
+
+    function getModuleFiles(modul, kategori) {
+      return state.files.filter((f) => f.modul === modul && f.kategori === kategori);
+    }
+
+    function getModuleSkillText(modul) {
+      const skillFiles = getModuleFiles(modul, 'prompt_skill');
+      if (skillFiles.length > 0) {
+        return skillFiles.map((f) => `[File Skill: ${f.nama_file}]\n${f.ekstrak_teks || ''}`).join('\n\n');
+      }
+      return state.skills[modul]?.isi_skill || '';
+    }
+
+    function calculateModuleProgress(modul) {
+      const hasDapodik = !!getDapodikFile();
+      const hasSkillFile = getModuleFiles(modul, 'prompt_skill').length > 0 || !!(state.skills[modul]?.isi_skill && state.skills[modul].isi_skill.trim().length > 10);
+      const hasRapor = getModuleFiles(modul, 'rapor_pendidikan').length > 0;
+      const hasContoh = getModuleFiles(modul, 'file_contoh').length > 0;
+      const hasDoc = !!(state.documents[modul]?.konten_html && state.documents[modul].konten_html.trim().length > 80);
+      const hasRkasRows = modul === 'rkas' ? state.rkasItems.length > 0 : true;
+
+      let score = 0;
+      const checks = [];
+      if (modul === 'rkjm' || modul === 'rkt') {
+        if (hasDapodik) score += 15;
+        if (hasSkillFile) score += 20;
+        if (hasRapor) score += 20;
+        if (hasContoh) score += 15;
+        if (hasDoc) score += 30;
+        checks.push(
+          { label: 'Profil Dapodik', ok: hasDapodik },
+          { label: 'File Prompt Skill', ok: hasSkillFile },
+          { label: 'Rapor Pendidikan', ok: hasRapor },
+          { label: 'File Contoh', ok: hasContoh },
+          { label: 'Naskah Dokumen', ok: hasDoc }
+        );
+      } else {
+        if (hasDapodik) score += 15;
+        if (hasRapor) score += 20;
+        if (hasContoh) score += 15;
+        if (hasRkasRows) score += 25;
+        if (hasDoc) score += 25;
+        checks.push(
+          { label: 'Profil Dapodik', ok: hasDapodik },
+          { label: 'Rapor Pendidikan', ok: hasRapor },
+          { label: 'File Contoh', ok: hasContoh },
+          { label: 'Rincian Anggaran', ok: hasRkasRows },
+          { label: 'Dokumen RKAS', ok: hasDoc }
+        );
+      }
+      return { percent: Math.min(100, score), checks, hasDoc };
+    }
+
+    function updateSidebarBadges() {
+      ['rkjm', 'rkt', 'rkas'].forEach((m) => {
+        const el = document.getElementById(`badge-prog-${m}`);
+        if (el) el.textContent = calculateModuleProgress(m).percent + '%';
+      });
+      const dap = getDapodikFile();
+      const statusEl = document.getElementById('sidebar-dapodik-status');
+      const nameEl = document.getElementById('sidebar-dapodik-filename');
+      if (statusEl && nameEl) {
+        if (dap) {
+          statusEl.textContent = 'Tersedia';
+          statusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200';
+          nameEl.textContent = dap.nama_file;
+        } else {
+          statusEl.textContent = 'Belum Ada';
+          statusEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          nameEl.textContent = 'Unggah Profil Satuan Pendidikan';
+        }
+      }
+    }
+
+    /* =====================================================================
+       10. MESIN PENYUSUN DOKUMEN OTOMATIS (FILE SKILL + GEMINI API + FALLBACK)
+       ===================================================================== */
+    function buildCoverAndApprovalHTML(modul, judulUtama, subPeriode, nomorDok, tglSah) {
+      const s = state.settings;
+      const logoImg = s.logo_base64
+        ? `<img src="${s.logo_base64}" alt="Logo" style="height:92px;width:auto;margin:0 auto 14px auto;object-fit:contain;" />`
+        : `<div style="width:78px;height:78px;margin:0 auto 14px auto;border:2px solid #1e293b;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16pt;">LOGO</div>`;
+      const tglFormatted = tglSah
+        ? new Date(tglSah).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+        : new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      return `
+        <div class="doc-cover">
+          <div>
+            ${logoImg}
+            <p class="no-indent" style="font-size:13pt;font-weight:bold;text-transform:uppercase;margin:4px 0;text-align:center;">PEMERINTAH ${escapeHtml((s.kabupaten || 'KABUPATEN / KOTA').toUpperCase())}</p>
+            <p class="no-indent" style="font-size:12pt;font-weight:bold;text-transform:uppercase;margin:0;text-align:center;">DINAS PENDIDIKAN DAN KEBUDAYAAN</p>
+          </div>
+          <div style="margin:28px 0;">
+            <h1 style="font-size:18pt;letter-spacing:0.5px;margin-bottom:10px;text-transform:uppercase;text-align:center;line-height:1.35;">${escapeHtml(judulUtama)}</h1>
+            <p class="no-indent" style="font-size:14pt;font-weight:bold;margin:4px 0;text-align:center;">${escapeHtml(subPeriode)}</p>
+            <p class="no-indent" style="font-size:12pt;margin-top:8px;text-align:center;">Nomor Dokumen: ${escapeHtml(nomorDok || '-')}</p>
+          </div>
+          <div>
+            <p class="no-indent" style="font-size:14pt;font-weight:bold;text-transform:uppercase;margin-bottom:4px;text-align:center;">${escapeHtml(s.nama_sekolah || 'NAMA SATUAN PENDIDIKAN')}</p>
+            <p class="no-indent" style="font-size:12pt;margin:2px 0;text-align:center;">NPSN: ${escapeHtml(s.npsn || '-')}</p>
+            <p class="no-indent" style="font-size:11pt;margin:2px 0;text-align:center;">${escapeHtml(s.alamat || 'Alamat Sekolah')}, ${escapeHtml(s.kabupaten || '')} ${escapeHtml(s.provinsi || '')}</p>
+            <p class="no-indent" style="font-size:12pt;font-weight:bold;margin-top:16px;text-align:center;">TAHUN ${new Date().getFullYear()}</p>
+          </div>
+        </div>
+
+        <div class="a4-page-break">
+          <h2 class="bab-title">LEMBAR PENGESAHAN</h2>
+          <p>
+            Setelah melalui proses penyusunan oleh Tim Pengembang Sekolah bersama Komite Sekolah berdasarkan hasil analisis <strong>Rapor Pendidikan</strong>, <strong>Visi dan Misi Sekolah</strong>, serta data <strong>Profil Satuan Pendidikan (Dapodik)</strong>, maka Dokumen <strong>${escapeHtml(judulUtama)}</strong> ${escapeHtml(s.nama_sekolah || 'Satuan Pendidikan')} (${escapeHtml(subPeriode)}) dengan ini dinyatakan sah dan berlaku sebagai pedoman penyelenggaraan program dan anggaran sekolah.
+          </p>
+          <p class="no-indent" style="text-align:right;margin-top:14pt;margin-bottom:16pt;">
+            ${escapeHtml(s.kabupaten || 'Tempat')}, ${tglFormatted}
+          </p>
+          <table class="no-border" style="border:none;margin-bottom:16pt;">
+            <tr>
+              <td style="border:none;width:50%;text-align:center;padding:8px;">
+                Menyetujui,<br/>Ketua Komite Sekolah<br/><br/><br/><br/>
+                <strong><u>${escapeHtml(s.ketua_komite || '.................................')}</u></strong>
+              </td>
+              <td style="border:none;width:50%;text-align:center;padding:8px;">
+                Menetapkan,<br/>Kepala ${escapeHtml(s.nama_sekolah || 'Sekolah')}<br/><br/><br/><br/>
+                <strong><u>${escapeHtml(s.kepala_sekolah || '.................................')}</u></strong><br/>
+                NIP. ${escapeHtml(s.nip_kepala || '-')}
+              </td>
+            </tr>
+          </table>
+          ${modul === 'rkas' ? `
+          <div style="text-align:center;margin-top:10pt;margin-bottom:16pt;line-height:1.35;">
+            Bendahara BOSP / Sekolah<br/><br/><br/><br/>
+            <strong><u>${escapeHtml(s.bendahara || '.................................')}</u></strong><br/>
+            NIP. ${escapeHtml(s.nip_bendahara || '-')}
+          </div>` : ''}
+          <div style="text-align:center;margin-top:12pt;line-height:1.35;">
+            Mengetahui,<br/>Pengawas Pembina / Kepala Dinas Pendidikan<br/><br/><br/><br/>
+            <strong><u>${escapeHtml(s.pengawas_pembina || '.................................')}</u></strong><br/>
+            NIP. ${escapeHtml(s.nip_pengawas || '-')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMisiListHtml(misiRaw) {
+      const lines = (misiRaw || '')
+        .split(/\r?\n/)
+        .map((l) => l.replace(/^\d+[\.\)]\s*/, '').trim())
+        .filter(Boolean);
+      if (lines.length === 0) {
+        return `<ol>
+          <li>Menyelenggarakan pembelajaran berdiferensiasi yang menguatkan literasi, numerasi, dan karakter peserta didik.</li>
+          <li>Mengaktifkan komunitas belajar guru secara berkelanjutan berbasis refleksi Rapor Pendidikan.</li>
+          <li>Mewujudkan iklim keamanan, kebinekaan, dan tata kelola sekolah yang transparan serta akuntabel.</li>
+        </ol>`;
+      }
+      return `<ol>${lines.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ol>`;
+    }
+
+    function buildFallbackDocumentHTML(modul) {
+      const s = state.settings;
+      const dap = getDapodikFile();
+      const raporFiles = getModuleFiles(modul, 'rapor_pendidikan');
+      const contohFiles = getModuleFiles(modul, 'file_contoh');
+      const skillFiles = getModuleFiles(modul, 'prompt_skill');
+      const skillText = getModuleSkillText(modul);
+      const visiText = (s.visi_sekolah || '').trim() || 'Terwujudnya peserta didik yang beriman, bernalar kritis, unggul dalam literasi dan numerasi, serta berwawasan lingkungan.';
+      const misiListHtml = renderMisiListHtml(s.misi_sekolah);
+
+      const dapSummary = dap?.ekstrak_teks || `Nama Satuan Pendidikan: ${s.nama_sekolah || '-'}, NPSN: ${s.npsn || '-'}, Alamat: ${s.alamat || '-'}. (Unggah File Profil Satuan Pendidikan Dapodik untuk memuat detail PTK, Rombel, Peserta Didik, dan Sarpras secara otomatis).`;
+      const raporSummary = raporFiles.map((f) => `[${f.nama_file}]: ${f.ekstrak_teks}`).join('\n') || 'Belum ada file Rapor Pendidikan yang diunggah pada modul ini.';
+      const contohSummary = contohFiles.map((f) => f.nama_file).join(', ') || 'Template Standar Nasional Administrasi Sekolah';
+      const skillFileLabel = skillFiles.map((f) => f.nama_file).join(', ') || 'Standar Administrasi Sekolah';
+
+      if (modul === 'rkjm') {
+        const header = buildCoverAndApprovalHTML('rkjm', 'RENCANA KERJA JANGKA MENENGAH (RKJM)', `Periode ${s.periode_rkjm || '2026 - 2030'}`, state.documents.rkjm?.nomor_dokumen || '421.2/018/RKJM/2026', state.documents.rkjm?.tanggal_pengesahan);
+        return header + `
+          <div class="a4-page-break">
+            <h2 class="bab-title">KATA PENGANTAR</h2>
+            <p>Puji syukur ke hadirat Tuhan Yang Maha Esa atas tersusunnya Dokumen Rencana Kerja Jangka Menengah (RKJM) ${escapeHtml(s.nama_sekolah || 'Sekolah')} periode ${escapeHtml(s.periode_rkjm || '2026 - 2030')}. Dokumen ini disusun berbasis data <strong>Rapor Pendidikan</strong> dan <strong>Profil Satuan Pendidikan (Dapodik)</strong> dengan mengacu pada referensi <em>${escapeHtml(contohSummary)}</em> serta arahan file skill <em>${escapeHtml(skillFileLabel)}</em>.</p>
+            <p>Kami mengucapkan terima kasih kepada seluruh Tim Pengembang Sekolah, Dewan Guru, Komite Sekolah, dan Pengawas Pembina atas kontribusi aktif dalam merumuskan arah strategis peningkatan mutu satuan pendidikan selama empat tahun ke depan.</p>
+          </div>
+
+          <div class="a4-page-break">
+            <h2 class="bab-title">BAB I<br/>PENDAHULUAN</h2>
+            <h3>1.1 Latar Belakang</h3>
+            <p>Perencanaan Berbasis Data (PBD) menuntut satuan pendidikan melakukan refleksi capaian mutu secara objektif untuk membenahi kualitas pembelajaran selama empat tahun ke depan. Penyusunan RKJM ini mengikuti arahan File Prompt Skill sekolah agar seluruh program strategis selaras dengan visi dan misi satuan pendidikan serta terukur secara berkelanjutan.</p>
+            <h3>1.2 Dasar Hukum</h3>
+            <ol>
+              <li>Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional.</li>
+              <li>Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan beserta perubahannya.</li>
+              <li>Permendikbudristek tentang Standar Pengelolaan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah.</li>
+            </ol>
+            <h3>1.3 Tujuan Penyusunan</h3>
+            <p>Menjadi pedoman resmi arah kebijakan, prioritas pembenahan Rapor Pendidikan, dan rencana pendanaan jangka menengah empat tahunan bagi seluruh warga sekolah secara transparan dan akuntabel.</p>
+          </div>
+
+          <div class="a4-page-break">
+            <h2 class="bab-title">BAB II<br/>PROFIL SATUAN PENDIDIKAN &amp; ANALISIS RAPOR PENDIDIKAN</h2>
+            <h3>2.1 Ringkasan Profil Satuan Pendidikan (Sumber: Dapodik)</h3>
+            <div class="doc-abstract" style="background:#f8fafc;padding:10pt;border-left:3pt solid #1e3a5f;">
+              <p class="no-indent">${escapeHtml(dapSummary).replace(/\n/g, '<br/>')}</p>
+            </div>
+            <h3>2.2 Ringkasan Capaian Rapor Pendidikan</h3>
+            <blockquote class="doc-quote">
+              <p class="no-indent">${escapeHtml(raporSummary).replace(/\n/g, '<br/>')}</p>
+            </blockquote>
+            <p>Berdasarkan analisis capaian Rapor Pendidikan di atas, satuan pendidikan menetapkan fokus pembenahan empat tahun ke depan pada peningkatan kemampuan literasi, penguatan numerasi kontekstual, perbaikan kualitas pembelajaran interaktif, serta pemeliharaan iklim keamanan dan kebinekaan sekolah.</p>
+          </div>
+
+          <div class="a4-page-break">
+            <h2 class="bab-title">BAB III<br/>VISI, MISI, DAN TUJUAN SEKOLAH</h2>
+            <h3>3.1 Visi Sekolah</h3>
+            <blockquote class="doc-quote">
+              <p class="no-indent"><strong>"${escapeHtml(visiText)}"</strong></p>
+            </blockquote>
+            <h3>3.2 Misi Sekolah</h3>
+            ${misiListHtml}
+            <h3>3.3 Tujuan Jangka Menengah</h3>
+            <p>Mewujudkan pencapaian standar nasional pendidikan secara bertahap pada seluruh indikator prioritas Rapor Pendidikan dalam kurun waktu ${escapeHtml(s.periode_rkjm || '2026 - 2030')} melalui kolaborasi aktif guru, komite, dan orang tua peserta didik.</p>
+          </div>
+
+          <div class="a4-page-break">
+            <h2 class="bab-title">BAB IV<br/>MATRIKS PROGRAM STRATEGIS 4 TAHUNAN</h2>
+            <p>Program strategis berikut disusun untuk menjawab akar masalah Rapor Pendidikan dan dijadwalkan secara berkesinambungan dari Tahun ke-1 hingga Tahun ke-4:</p>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:6%;">No</th>
+                  <th style="width:22%;">Indikator Rapor / SNP</th>
+                  <th style="width:30%;">Program Strategis Benahi</th>
+                  <th style="width:18%;">Target 4 Tahun</th>
+                  <th style="width:6%;">Th 1</th>
+                  <th style="width:6%;">Th 2</th>
+                  <th style="width:6%;">Th 3</th>
+                  <th style="width:6%;">Th 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center;">1</td>
+                  <td>A.2 Kemampuan Numerasi &amp; Standar Proses</td>
+                  <td>Penguatan Numerasi Kontekstual &amp; Workshop Komunitas Belajar PTK</td>
+                  <td>Capaian Numerasi &ge; 80% (Baik)</td>
+                  <td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;">2</td>
+                  <td>A.1 Kemampuan Literasi &amp; Sarpras</td>
+                  <td>Revitalisasi Perpustakaan, Pojok Baca Kelas &amp; Buku Pengayaan</td>
+                  <td>Capaian Literasi &ge; 85% (Baik)</td>
+                  <td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td><td style="text-align:center;">-</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;">3</td>
+                  <td>D.1 Kualitas Pembelajaran &amp; D.4 Iklim Keamanan</td>
+                  <td>Supervisi Akademik Berkala &amp; Program Sekolah Ramah Anak</td>
+                  <td>Indeks Kualitas &amp; Keamanan &ge; 82</td>
+                  <td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>BAB V. RENCANA PEMBIAYAAN JANGKA MENENGAH</h3>
+            <p>Sumber pendanaan pelaksanaan RKJM berasal dari Dana BOSP Reguler, BOSP Kinerja (apabila memperoleh), dan dukungan sah lainnya yang dijabarkan secara rinci tiap tahun pada dokumen RKT dan RKAS.</p>
+
+            <h3>BAB VI. PENUTUP</h3>
+            <p>Dokumen RKJM ini akan dievaluasi setiap akhir tahun pelajaran sebagai dasar penyusunan Rencana Kerja Tahunan (RKT) berikutnya. Referensi file skill yang digunakan: <em>${escapeHtml(skillText.slice(0, 220) || skillFileLabel)}</em>.</p>
+          </div>
+        `;
+      }
+
+      if (modul === 'rkt') {
+        const header = buildCoverAndApprovalHTML('rkt', 'RENCANA KERJA TAHUNAN (RKT)', `Tahun Pelajaran ${s.tahun_pelajaran || '2026/2027'}`, state.documents.rkt?.nomor_dokumen || '421.2/024/RKT/2026', state.documents.rkt?.tanggal_pengesahan);
+        return header + `
+          <div class="a4-page-break">
+            <h2 class="bab-title">BAB I<br/>PENDAHULUAN</h2>
+            <p>Rencana Kerja Tahunan (RKT) ${escapeHtml(s.nama_sekolah || 'Sekolah')} Tahun Pelajaran ${escapeHtml(s.tahun_pelajaran || '2026/2027')} merupakan penjabaran operasional dari RKJM periode ${escapeHtml(s.periode_rkjm || '2026 - 2030')} yang disusun berbasis data <strong>Rapor Pendidikan</strong>, <strong>Visi dan Misi Sekolah</strong>, serta <strong>Profil Satuan Pendidikan (Dapodik)</strong>.</p>
+            <h3>Visi &amp; Misi Acuan</h3>
+            <blockquote class="doc-quote">
+              <p class="no-indent"><strong>Visi:</strong> "${escapeHtml(visiText)}"</p>
+            </blockquote>
+            ${misiListHtml}
+          </div>
+
+          <div class="a4-page-break">
+            <h2 class="bab-title">BAB II<br/>EVALUASI &amp; ANALISIS RAPOR PENDIDIKAN (IRB)</h2>
+            <div class="doc-abstract" style="background:#f8fafc;padding:10pt;border-left:3pt solid #1e3a5f;">
+              <p class="no-indent"><strong>Ringkasan Profil Dapodik:</strong> ${escapeHtml(dapSummary).slice(0, 600)}</p>
+              <p class="no-indent"><strong>Hasil Analisis Rapor Pendidikan:</strong> ${escapeHtml(raporSummary).slice(0, 800)}</p>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Identifikasi (Masalah)</th><th>Refleksi (Akar Masalah)</th><th>Benahi (Kegiatan Prioritas RKT)</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Capaian Kemampuan Numerasi masih pada kategori Sedang</td>
+                  <td>Metode pembelajaran numerasi belum kontekstual dan media belajar terbatas</td>
+                  <td>Pelatihan Kombel PTK Numerasi &amp; Pengadaan Alat Peraga/Buku Pengayaan</td>
+                </tr>
+                <tr>
+                  <td>Kualitas Pembelajaran interaktif perlu ditingkatkan</td>
+                  <td>Refleksi pembelajaran dan supervisi klinis belum terjadwal konsisten</td>
+                  <td>Supervisi Akademik Berkala &amp; Berbagi Praktik Baik Antar Guru</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="a4-page-break">
+            <h2 class="bab-title">BAB III &amp; IV<br/>SASARAN &amp; MATRIKS KEGIATAN TRIWULAN I–IV</h2>
+            <p>Sasaran utama tahun berjalan adalah meningkatkan capaian literasi dan numerasi peserta didik minimal lima poin pada Rapor Pendidikan tahun berikutnya serta memastikan seluruh kegiatan prioritas terlaksana sesuai jadwal triwulan.</p>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:6%;">No</th>
+                  <th style="width:30%;">Kegiatan Prioritas (Benahi)</th>
+                  <th style="width:20%;">Penanggung Jawab</th>
+                  <th style="width:16%;">Sumber Dana</th>
+                  <th style="width:7%;">TW 1</th>
+                  <th style="width:7%;">TW 2</th>
+                  <th style="width:7%;">TW 3</th>
+                  <th style="width:7%;">TW 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align:center;">1</td>
+                  <td>Workshop Komunitas Belajar Peningkatan Numerasi</td>
+                  <td>Tim Pengembang &amp; Kurikulum</td>
+                  <td>BOS Reguler</td>
+                  <td style="text-align:center;">&check;</td><td style="text-align:center;">-</td><td style="text-align:center;">&check;</td><td style="text-align:center;">-</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;">2</td>
+                  <td>Pengadaan Buku Pengayaan Literasi &amp; Media Numerasi</td>
+                  <td>Kepala Perpustakaan &amp; Bendahara</td>
+                  <td>BOS Reguler</td>
+                  <td style="text-align:center;">-</td><td style="text-align:center;">&check;</td><td style="text-align:center;">-</td><td style="text-align:center;">-</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;">3</td>
+                  <td>Supervisi Akademik &amp; Refleksi Pembelajaran</td>
+                  <td>Kepala Sekolah</td>
+                  <td>Non-Biaya / BOS</td>
+                  <td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td><td style="text-align:center;">&check;</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>BAB V &amp; VI. PENDANAAN, MONITORING, EVALUASI &amp; PENUTUP</h3>
+            <p>Seluruh kegiatan yang memerlukan pembiayaan pada RKT ini diturunkan secara presisi ke dalam Dokumen RKAS. Monitoring dilakukan setiap akhir triwulan oleh Kepala Sekolah bersama Komite Sekolah dengan mengacu pada format contoh <em>${escapeHtml(contohSummary)}</em> dan file skill <em>${escapeHtml(skillFileLabel)}</em>.</p>
+          </div>
+        `;
+      }
+
+      // MODUL RKAS
+      const header = buildCoverAndApprovalHTML('rkas', 'RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)', `Tahun Anggaran ${new Date().getFullYear()} / TP ${s.tahun_pelajaran || '2026/2027'}`, state.documents.rkas?.nomor_dokumen || '900/031/RKAS/2026', state.documents.rkas?.tanggal_pengesahan);
+      const grandTotal = state.rkasItems.reduce((acc, it) => acc + (Number(it.total) || 0), 0);
+      const totalTw1 = state.rkasItems.reduce((a, b) => a + (Number(b.tw1) || 0), 0);
+      const totalTw2 = state.rkasItems.reduce((a, b) => a + (Number(b.tw2) || 0), 0);
+      const totalTw3 = state.rkasItems.reduce((a, b) => a + (Number(b.tw3) || 0), 0);
+      const totalTw4 = state.rkasItems.reduce((a, b) => a + (Number(b.tw4) || 0), 0);
+
+      const rowsHtml = state.rkasItems.length
+        ? state.rkasItems.map((it, idx) => `
+            <tr>
+              <td style="text-align:center;">${idx + 1}</td>
+              <td>${escapeHtml(it.kode_kegiatan)}<br/><small>${escapeHtml(it.kode_rekening)}</small></td>
+              <td><strong>${escapeHtml(it.uraian)}</strong><br/><small>SNP: ${escapeHtml(it.standar_snp)} | Indikator: ${escapeHtml(it.indikator_rapor)}</small></td>
+              <td style="text-align:center;">${it.volume} ${escapeHtml(it.satuan)}</td>
+              <td style="text-align:right;">${formatRupiah(it.harga_satuan)}</td>
+              <td style="text-align:right;font-weight:bold;">${formatRupiah(it.total)}</td>
+              <td style="text-align:right;">${formatRupiah(it.tw1)}</td>
+              <td style="text-align:right;">${formatRupiah(it.tw2)}</td>
+              <td style="text-align:right;">${formatRupiah(it.tw3)}</td>
+              <td style="text-align:right;">${formatRupiah(it.tw4)}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="10" style="text-align:center;font-style:italic;">Belum ada rincian kegiatan RKAS. Tambahkan rincian pada tab Rincian Anggaran.</td></tr>`;
+
+      const snpMap = {};
+      state.rkasItems.forEach((it) => {
+        const key = it.standar_snp || 'Lainnya';
+        snpMap[key] = (snpMap[key] || 0) + (Number(it.total) || 0);
+      });
+      const snpRows = Object.entries(snpMap).map(([k, v], i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${escapeHtml(k)}</td>
+          <td style="text-align:right;font-weight:bold;">${formatRupiah(v)}</td>
+          <td style="text-align:center;">${grandTotal ? ((v / grandTotal) * 100).toFixed(1) : '0.0'}%</td>
+        </tr>`).join('') || `<tr><td colspan="4" style="text-align:center;">Belum ada alokasi SNP.</td></tr>`;
+
+      return header + `
+        <div class="a4-page-break">
+          <h2 class="bab-title">BAB I<br/>DASAR PENYUSUNAN &amp; RINGKASAN DATA</h2>
+          <p>Dokumen RKAS ${escapeHtml(s.nama_sekolah || 'Sekolah')} disusun untuk mendukung pencapaian visi sekolah <em>"${escapeHtml(visiText)}"</em>, mengacu pada RKT Tahun Pelajaran ${escapeHtml(s.tahun_pelajaran || '')}, data jumlah peserta didik pada <strong>Profil Satuan Pendidikan (Dapodik)</strong>, prioritas pembenahan <strong>Rapor Pendidikan</strong>, serta format contoh <em>${escapeHtml(contohSummary)}</em>.</p>
+          <div class="doc-abstract" style="background:#f8fafc;padding:9pt;border-left:3pt solid #1e3a5f;">
+            <p class="no-indent"><strong>Ringkasan Dapodik &amp; Rapor Pendidikan:</strong> ${escapeHtml(dapSummary.slice(0, 320))} | ${escapeHtml(raporSummary.slice(0, 320))}</p>
+          </div>
+
+          <h3>BAB II. RINCIAN KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>No</th><th>Kode</th><th>Uraian Kegiatan &amp; Indikator</th><th>Vol</th><th>Harga Satuan</th><th>Jumlah</th><th>TW I</th><th>TW II</th><th>TW III</th><th>TW IV</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr style="background:#f1f5f9;font-weight:bold;">
+                <td colspan="5" style="text-align:right;">TOTAL ANGGARAN RKAS</td>
+                <td style="text-align:right;">${formatRupiah(grandTotal)}</td>
+                <td style="text-align:right;">${formatRupiah(totalTw1)}</td>
+                <td style="text-align:right;">${formatRupiah(totalTw2)}</td>
+                <td style="text-align:right;">${formatRupiah(totalTw3)}</td>
+                <td style="text-align:right;">${formatRupiah(totalTw4)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>BAB III. REKAPITULASI ANGGARAN PER STANDAR NASIONAL PENDIDIKAN (SNP)</h3>
+          <table>
+            <thead><tr><th style="width:8%;">No</th><th>Standar Nasional Pendidikan</th><th style="width:26%;">Jumlah Alokasi</th><th style="width:16%;">Persentase</th></tr></thead>
+            <tbody>${snpRows}</tbody>
+          </table>
+
+          <h3>BAB IV. BERITA ACARA PENYUSUNAN RKAS</h3>
+          <p>Pada hari ini telah disepakati bersama Rencana Kegiatan dan Anggaran Sekolah (RKAS) ${escapeHtml(s.nama_sekolah || 'Sekolah')} dengan total pagu sebesar <strong>${formatRupiah(grandTotal)}</strong> untuk dilaksanakan secara transparan, efektif, dan akuntabel.</p>
+        </div>
+      `;
+    }
+
+    // Pemanggilan Gemini API dengan Exponential Backoff (1s, 2s, 4s)
+    async function callGeminiPromptSkill(systemInstruction, userPrompt, apiKey) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey || '')}`;
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const json = await res.json();
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Respons AI kosong');
+          return text;
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+      throw lastError || new Error('Gagal terhubung ke layanan AI');
+    }
+
+    window.generateOfficialDocument = async function (modul, useAI = true) {
+      if (state.isGenerating) return;
+      state.isGenerating = true;
+      renderCurrentPage();
+
+      const s = state.settings;
+      const dap = getDapodikFile();
+      const raporFiles = getModuleFiles(modul, 'rapor_pendidikan');
+      const contohFiles = getModuleFiles(modul, 'file_contoh');
+      const skillText = getModuleSkillText(modul);
+
+      const judulMap = {
+        rkjm: `RENCANA KERJA JANGKA MENENGAH (RKJM) ${s.periode_rkjm || '2026 - 2030'}`,
+        rkt: `RENCANA KERJA TAHUNAN (RKT) TP ${s.tahun_pelajaran || '2026/2027'}`,
+        rkas: `RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS) ${s.tahun_pelajaran || '2026/2027'}`
+      };
+      const nomorDefault = {
+        rkjm: state.documents.rkjm?.nomor_dokumen || `421.2/018/RKJM/${new Date().getFullYear()}`,
+        rkt: state.documents.rkt?.nomor_dokumen || `421.2/024/RKT/${new Date().getFullYear()}`,
+        rkas: state.documents.rkas?.nomor_dokumen || `900/031/RKAS/${new Date().getFullYear()}`
+      };
+
+      let finalHtml = '';
+      let usedEngine = 'Template Standar Administrasi';
+
+      try {
+        const apiKey = (state.settings.ai_api_key || '').trim();
+        if (useAI && apiKey) {
+          const sysPrompt = `Anda adalah Konsultan & Penyusun Dokumen Administrasi Pendidikan Indonesia profesional. Tugas Anda menyusun ISI DOKUMEN RESMI ${modul.toUpperCase()} dalam format HTML bersih (hanya tag <div class="a4-page-break">, <h2 class="bab-title">, <h3>, <p>, <div class="doc-abstract">, <blockquote class="doc-quote">, <ol>, <ul>, <table>, <thead>, <tbody>, <tr>, <th>, <td> — TANPA tag <html>, <head>, <body>, atau blok markdown \`\`\`html). ATURAN KETAT FORMAT PENGETIKAN RESMI: (1) Setiap BAB baru wajib dibungkus <div class="a4-page-break"> dengan judul <h2 class="bab-title">BAB I<br/>JUDUL BAB</h2>; (2) Gunakan <p> untuk paragraf isi tanpa baris kosong antarparagraf karena CSS otomatis menerapkan indentasi 1,25 cm, justify, Times New Roman 12pt, spasi 1,5; (3) Gunakan <div class="doc-abstract"> untuk ringkasan/abstrak (spasi 1,0) dan <blockquote class="doc-quote"> untuk kutipan panjang/Visi Sekolah (spasi 1,0); (4) WAJIB memasukkan data nyata dari Profil Satuan Pendidikan (Dapodik), Visi & Misi Sekolah, Rapor Pendidikan, dan mengikuti struktur File Contoh serta instruksi File Prompt Skill.`;
+
+          const rkasContext = modul === 'rkas'
+            ? `\nDATA RINCIAN ANGGARAN RKAS SAAT INI:\n${JSON.stringify(state.rkasItems.map(i => ({ kode: i.kode_kegiatan, rekening: i.kode_rekening, snp: i.standar_snp, indikator: i.indikator_rapor, uraian: i.uraian, vol: i.volume + ' ' + i.satuan, harga: i.harga_satuan, total: i.total, tw1: i.tw1, tw2: i.tw2, tw3: i.tw3, tw4: i.tw4 })))}\n`
+            : '';
+
+          const userPrompt = `
+INSTRUKSI FILE PROMPT SKILL (${modul.toUpperCase()}):
+${skillText || 'Susun dokumen administrasi sekolah lengkap per bab beserta matriks tabel kegiatan.'}
+
+IDENTITAS & VISI MISI SATUAN PENDIDIKAN:
+Nama Sekolah: ${s.nama_sekolah || '-'} | NPSN: ${s.npsn || '-'} | Alamat: ${s.alamat || '-'}, ${s.kabupaten || ''}, ${s.provinsi || ''}
+Tahun Pelajaran: ${s.tahun_pelajaran || '2026/2027'} | Periode RKJM: ${s.periode_rkjm || '2026 - 2030'}
+Kepala Sekolah: ${s.kepala_sekolah || '-'} (NIP ${s.nip_kepala || '-'}) | Bendahara: ${s.bendahara || '-'} | Komite: ${s.ketua_komite || '-'}
+VISI SEKOLAH: ${s.visi_sekolah || 'Belum diisi'}
+MISI SEKOLAH:
+${s.misi_sekolah || 'Belum diisi'}
+
+SUMBER 1 — PROFIL SATUAN PENDIDIKAN (DAPODIK):
+${dap ? dap.ekstrak_teks.slice(0, 4500) : 'Belum diunggah'}
+
+SUMBER 2 — FILE RAPOR PENDIDIKAN:
+${raporFiles.length ? raporFiles.map(f => `[${f.nama_file}]\n${f.ekstrak_teks.slice(0, 4500)}`).join('\n\n') : 'Belum diunggah'}
+
+SUMBER 3 — STRUKTUR & ACUAN FILE CONTOH:
+${contohFiles.length ? contohFiles.map(f => `[${f.nama_file}]\n${f.ekstrak_teks.slice(0, 4000)}`).join('\n\n') : 'Ikuti struktur baku nasional administrasi sekolah.'}
+${rkasContext}
+CATATAN: Cover dan Lembar Pengesahan sudah dibuat terpisah oleh aplikasi. Mulai langsung dari <div class="a4-page-break"> berisi Kata Pengantar, Daftar Isi ringkas, seluruh BAB lengkap dengan matriks tabel, sampai Penutup.`;
+
+          showToast(`Menjalankan File Prompt Skill ${modul.toUpperCase()} dengan AI...`, 'info');
+          const aiBodyRaw = await callGeminiPromptSkill(sysPrompt, userPrompt, apiKey);
+          const aiBodyClean = aiBodyRaw.replace(/^```html\s*/i, '').replace(/```\s*$/i, '').trim();
+
+          const coverPart = buildCoverAndApprovalHTML(
+            modul,
+            judulMap[modul],
+            modul === 'rkjm' ? `Periode ${s.periode_rkjm || '2026 - 2030'}` : `Tahun Pelajaran ${s.tahun_pelajaran || '2026/2027'}`,
+            nomorDefault[modul],
+            state.documents[modul]?.tanggal_pengesahan
+          );
+          finalHtml = coverPart + '\n' + aiBodyClean;
+          usedEngine = 'AI File Prompt Skill (Gemini)';
+        } else {
+          finalHtml = buildFallbackDocumentHTML(modul);
+          if (useAI && !apiKey) {
+            usedEngine = 'Template Otomatis (API Key AI belum diisi di Pengaturan)';
+          }
+        }
+      } catch (err) {
+        finalHtml = buildFallbackDocumentHTML(modul);
+        usedEngine = 'Template Otomatis (Fallback Offline)';
+        showToast('AI tidak tersedia, menyusun otomatis dengan Template Standar.', 'warn');
+      }
+
+      await saveDocumentToDB(modul, {
+        nomor_dokumen: nomorDefault[modul],
+        tanggal_pengesahan: state.documents[modul]?.tanggal_pengesahan || new Date().toISOString().slice(0, 10),
+        judul_dokumen: judulMap[modul],
+        konten_html: finalHtml,
+        status_dokumen: 'Siap Cetak'
+      });
+
+      state.isGenerating = false;
+      state.subTabs[modul] = 'dokumen';
+      renderCurrentPage();
+      showToast(`Dokumen ${modul.toUpperCase()} selesai disusun (${usedEngine}).`, 'success');
+    };
+
+    /* =====================================================================
+       11. EKSPOR RESMI: CETAK PDF A4 / F4 & UNDUH MICROSOFT WORD (.doc)
+       ===================================================================== */
+    window.printOfficialDocument = function (modul) {
+      if (!state.documents[modul]?.konten_html) {
+        showToast(`Susun Dokumen ${modul.toUpperCase()} terlebih dahulu sebelum mencetak.`, 'warn');
+        return;
+      }
+      state.subTabs[modul] = 'dokumen';
+      renderCurrentPage();
+      setTimeout(() => window.print(), 250);
+    };
+
+    window.exportDocumentToWord = function (modul) {
+      const doc = state.documents[modul];
+      if (!doc?.konten_html) {
+        showToast(`Belum ada naskah Dokumen ${modul.toUpperCase()} untuk diunduh.`, 'warn');
+        return;
+      }
+      const isF4 = (state.settings.ukuran_kertas || 'A4') === 'F4';
+      const pageSizeCss = isF4 ? '21.5cm 33cm' : '21cm 29.7cm';
+      const wordHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>${escapeHtml(doc.judul_dokumen || modul.toUpperCase())}</title>
+          <style>
+            @page Section1 {
+              size: ${pageSizeCss};
+              margin: 3cm 3cm 3cm 4cm;
+              mso-header-margin: 1.5cm;
+              mso-footer-margin: 1.5cm;
+            }
+            div.Section1 { page: Section1; }
+            body {
+              font-family: "Times New Roman", Times, serif;
+              font-size: 12pt;
+              line-height: 150%;
+              color: #000000;
+              text-align: justify;
+            }
+            p {
+              margin-top: 0pt;
+              margin-bottom: 4pt;
+              line-height: 150%;
+              text-align: justify;
+              text-indent: 1.25cm;
+            }
+            p.no-indent {
+              text-indent: 0cm;
+            }
+            h2, h2.bab-title {
+              font-family: "Times New Roman", Times, serif;
+              font-size: 14pt;
+              font-weight: bold;
+              text-align: center;
+              text-transform: uppercase;
+              line-height: 130%;
+              margin-top: 0pt;
+              margin-bottom: 12pt;
+            }
+            h3 {
+              font-family: "Times New Roman", Times, serif;
+              font-size: 12pt;
+              font-weight: bold;
+              text-align: left;
+              line-height: 150%;
+              margin-top: 10pt;
+              margin-bottom: 4pt;
+            }
+            ol, ul {
+              margin-top: 0pt;
+              margin-bottom: 6pt;
+              line-height: 150%;
+              text-align: justify;
+            }
+            .doc-abstract, .doc-summary, blockquote, .doc-quote {
+              line-height: 100%;
+              margin-top: 4pt;
+              margin-bottom: 6pt;
+              text-align: justify;
+            }
+            .doc-abstract p, .doc-summary p, blockquote p, .doc-quote p {
+              line-height: 100%;
+              margin-top: 0pt;
+              margin-bottom: 3pt;
+            }
+            blockquote, .doc-quote {
+              margin-left: 1.25cm;
+              padding-left: 8pt;
+              border-left: 2pt solid #334155;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin: 8pt 0 12pt 0;
+              font-size: 11pt;
+              line-height: 115%;
+            }
+            th, td {
+              border: 1px solid #000000;
+              padding: 5px 7px;
+              vertical-align: top;
+            }
+            th {
+              background-color: #e5e7eb;
+              font-weight: bold;
+              text-align: center;
+            }
+            table.no-border, table.no-border td {
+              border: none;
+            }
+            .a4-page-break {
+              page-break-before: always;
+            }
+            .doc-cover {
+              text-align: center;
+              border: 3px double #000000;
+              padding: 36px 24px;
+            }
+            .doc-cover p {
+              text-align: center;
+              text-indent: 0cm;
+            }
+          </style>
+        </head>
+        <body><div class="Section1">${doc.konten_html}</div></body>
+        </html>`;
+
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const schoolSlug = (state.settings.nama_sekolah || 'Sekolah').replace(/[^a-zA-Z0-9]/g, '_');
+      a.href = url;
+      a.download = `Dokumen_${modul.toUpperCase()}_${state.settings.ukuran_kertas || 'A4'}_${schoolSlug}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Dokumen ${modul.toUpperCase()} (${state.settings.ukuran_kertas || 'A4'}) berhasil diunduh ke Word (.doc).`, 'success');
+    };
+
+    /* =====================================================================
+       12. BULK CSV RKAS (UNDUH TEMPLATE & IMPOR MASSAL)
+       ===================================================================== */
+    window.downloadRkasCsvTemplate = function () {
+      const header = 'kode_kegiatan;kode_rekening;standar_snp;indikator_rapor;uraian;volume;satuan;harga_satuan;tw1;tw2;tw3;tw4;sumber_dana';
+      const row1 = '04.06.01;5.1.02.01.01.0024;Pengembangan Profesi PTK;A.2 Numerasi;Workshop Kombel Numerasi Kontekstual;2;Kegiatan;3500000;3500000;0;3500000;0;BOS Reguler';
+      const row2 = '05.02.03;5.2.05.01.01.0001;Sarana dan Prasarana;A.1 Literasi;Pengadaan Buku Pengayaan Literasi;100;Eksemplar;65000;0;6500000;0;0;BOS Reguler';
+      const blob = new Blob(['\ufeff' + [header, row1, row2].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Template_Bulk_RKAS.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Template CSV RKAS berhasil diunduh.', 'success');
+    };
+
+    window.importRkasCsvFile = async function (inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length < 2) {
+          showToast('File CSV kosong atau tidak memiliki baris data.', 'warn');
+          return;
+        }
+        const delimiter = lines[0].includes(';') ? ';' : ',';
+        let importedCount = 0;
+        const newRows = [];
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(delimiter).map((c) => c.replace(/^"|"$/g, '').trim());
+          if (!cols[4]) continue;
+          const vol = Number(cols[5]) || 1;
+          const harga = Number(cols[7]) || 0;
+          const total = vol * harga;
+          const tw1 = Number(cols[8]) || 0;
+          const tw2 = Number(cols[9]) || 0;
+          const tw3 = Number(cols[10]) || 0;
+          const tw4 = Number(cols[11]) || 0;
+          newRows.push({
+            kode_kegiatan: cols[0] || '01.01.01',
+            kode_rekening: cols[1] || '5.1.02.01',
+            standar_snp: cols[2] || 'Standar Proses',
+            indikator_rapor: cols[3] || 'Rapor Pendidikan',
+            uraian: cols[4],
+            volume: vol,
+            satuan: cols[6] || 'Paket',
+            harga_satuan: harga,
+            tw1: (tw1 + tw2 + tw3 + tw4) ? tw1 : total,
+            tw2, tw3, tw4,
+            total,
+            sumber_dana: cols[12] || 'BOS Reguler'
+          });
+          importedCount++;
+        }
+
+        if (IS_PREVIEW) {
+          newRows.forEach((r, idx) => state.rkasItems.push({ id: 'csv-' + Date.now() + '-' + idx, ...r }));
+        } else if (newRows.length > 0) {
+          const { data, error } = await supabase.from('rkas_items').insert(newRows).select();
+          if (error) throw error;
+          state.rkasItems.push(...(data || []));
+        }
+
+        inputEl.value = '';
+        updateSidebarBadges();
+        renderCurrentPage();
+        showToast(`Berhasil mengimpor ${importedCount} baris kegiatan RKAS.`, 'success');
+      } catch (err) {
+        showToast('Gagal mengimpor CSV: ' + err.message, 'error');
+      }
+    };
+
+    /* =====================================================================
+       13. AUTENTIKASI HYBRID (ADMIN SUPABASE AUTH & TIM PENGEMBANG)
+       ===================================================================== */
+    window.switchLoginRole = function (role) {
+      state.loginMode = role;
+      const tabAdmin = document.getElementById('tab-login-admin');
+      const tabTim = document.getElementById('tab-login-tim');
+      const lbl = document.getElementById('login-id-label');
+      const inp = document.getElementById('login-identifier');
+
+      if (role === 'admin') {
+        tabAdmin.classList.add('nav-active');
+        tabTim.classList.remove('nav-active');
+        lbl.textContent = 'Email Admin Supabase';
+        inp.type = 'email';
+        inp.placeholder = 'admin@sekolah.sch.id';
+      } else {
+        tabTim.classList.add('nav-active');
+        tabAdmin.classList.remove('nav-active');
+        lbl.textContent = 'Username Tim Pengembang';
+        inp.type = 'text';
+        inp.placeholder = 'bendahara';
+      }
+    };
+
+    window.quickPreviewLogin = async function (role) {
+      if (!IS_PREVIEW) return;
+      state.user = role === 'admin'
+        ? { id: 'preview-admin', name: 'Admin Sekolah (Preview)', role: 'admin', emailOrUsername: 'admin@sekolah.sch.id' }
+        : { id: 'tim-1', name: 'Ahmad Fauzi, S.Pd.', role: 'tim', emailOrUsername: 'bendahara' };
+      enterAppShell();
+      showToast(`Masuk sebagai ${state.user.name}`, 'success');
+    };
+
+    window.handleLoginSubmit = async function (ev) {
+      ev.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (IS_PREVIEW) {
+        if (state.loginMode === 'admin') {
+          state.user = { id: 'preview-admin', name: 'Admin Sekolah', role: 'admin', emailOrUsername: identifier };
+          enterAppShell();
+          showToast('Berhasil masuk sebagai Admin (Preview).', 'success');
+        } else {
+          const found = state.usersTim.find((u) => u.username === identifier && u.password === password && u.aktif !== false);
+          if (!found) {
+            showToast('Username/password Tim tidak ditemukan (Preview: bendahara / 123).', 'error');
+            return;
+          }
+          state.user = { id: found.id, name: found.nama_lengkap, role: 'tim', emailOrUsername: found.username };
+          enterAppShell();
+          showToast(`Selamat datang, ${found.nama_lengkap}`, 'success');
+        }
+        return;
+      }
+
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi...';
+      try {
+        if (state.loginMode === 'admin') {
+          const { data, error } = await supabase.auth.signInWithPassword({ email: identifier, password });
+          if (error) throw error;
+          state.user = {
+            id: data.user.id,
+            name: data.user.email.split('@')[0],
+            role: 'admin',
+            emailOrUsername: data.user.email
+          };
+        } else {
+          const { data, error } = await supabase
+            .from('users_tim')
+            .select('*')
+            .eq('username', identifier)
+            .eq('password', password)
+            .eq('aktif', true)
+            .maybeSingle();
+          if (error) throw error;
+          if (!data) throw new Error('Username atau kata sandi Tim Pengembang salah.');
+          state.user = {
+            id: data.id,
+            name: data.nama_lengkap,
+            role: 'tim',
+            emailOrUsername: data.username
+          };
+          sessionStorage.setItem('rk2rkas_tim_session', JSON.stringify(state.user));
+        }
+        await loadAllDataFromSupabase();
+        enterAppShell();
+        showToast(`Selamat datang, ${state.user.name}`, 'success');
+      } catch (err) {
+        showToast('Login gagal: ' + (err.message || err), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Masuk ke RK2RKAS</span>';
+      }
+    };
+
+    window.handleLogout = async function () {
+      if (!IS_PREVIEW && supabase) {
+        if (state.user?.role === 'admin') {
+          await supabase.auth.signOut();
+        }
+        sessionStorage.removeItem('rk2rkas_tim_session');
+      }
+      state.user = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      showToast('Anda telah keluar dari aplikasi.', 'info');
+    };
+
+    function enterAppShell() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('sidebar-user-name').textContent = state.user?.name || 'Pengguna';
+      document.getElementById('sidebar-user-role').textContent = state.user?.role === 'admin' ? 'Admin Utama' : 'Tim Pengembang';
+      if (IS_PREVIEW) {
+        document.getElementById('topbar-preview-pill').classList.remove('hidden');
+      } else {
+        document.getElementById('topbar-preview-pill').classList.add('hidden');
+      }
+      applyThemeAndPreferences();
+      navigateTo(state.currentPage || 'beranda');
+    }
+
+    /* =====================================================================
+       14. NAVIGASI & RENDER HALAMAN UTAMA
+       ===================================================================== */
+    window.navigateTo = function (page) {
+      state.currentPage = page;
+      document.querySelectorAll('[data-nav]').forEach((el) => {
+        if (el.getAttribute('data-nav') === page) el.classList.add('nav-active');
+        else el.classList.remove('nav-active');
+      });
+
+      const titles = {
+        beranda: ['1. Beranda & Progres Dokumen', 'Pantauan Chart & Donat kelengkapan RKJM, RKT & RKAS'],
+        rkjm: ['2. Dokumen RKJM (4 Tahunan)', 'File Skill + Rapor Pendidikan + File Contoh + Visi Misi & Dapodik'],
+        rkt: ['3. Dokumen RKT (1 Tahunan)', 'File Skill + Rapor Pendidikan + File Contoh + Visi Misi & Dapodik'],
+        rkas: ['4. Dokumen RKAS (Anggaran)', 'Rapor Pendidikan + File Contoh + Rincian Anggaran & Pengesahan'],
+        pengaturan: ['5. Pengaturan Aplikasi', '6 Tema Gradasi Sage & Navy, SoundFX, Visi Misi, Dapodik, Logo & Database']
+      };
+      const [t, sub] = titles[page] || titles.beranda;
+      document.getElementById('topbar-title').textContent = t;
+      document.getElementById('topbar-subtitle').textContent = sub;
+
+      renderCurrentPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.switchModuleSubTab = function (modul, tab) {
+      state.subTabs[modul] = tab;
+      renderCurrentPage();
+    };
+
+    function renderCurrentPage() {
+      const container = document.getElementById('page-container');
+      if (!container) return;
+      if (state.currentPage === 'beranda') {
+        container.innerHTML = renderBerandaView();
+        setTimeout(renderBerandaCharts, 40);
+      } else if (state.currentPage === 'rkjm' || state.currentPage === 'rkt') {
+        container.innerHTML = renderDocumentModuleView(state.currentPage);
+      } else if (state.currentPage === 'rkas') {
+        container.innerHTML = renderRkasModuleView();
+      } else if (state.currentPage === 'pengaturan') {
+        container.innerHTML = renderSettingsView();
+      }
+      updateSidebarBadges();
+    }
+
+    /* =====================================================================
+       15. HALAMAN 1: BERANDA (CHART PROGRES & DONAT)
+       ===================================================================== */
+    function renderBerandaView() {
+      const pRkjm = calculateModuleProgress('rkjm');
+      const pRkt = calculateModuleProgress('rkt');
+      const pRkas = calculateModuleProgress('rkas');
+      const avgProgress = Math.round((pRkjm.percent + pRkt.percent + pRkas.percent) / 3);
+      const totalAnggaran = state.rkasItems.reduce((a, b) => a + (Number(b.total) || 0), 0);
+      const dap = getDapodikFile();
+
+      const cards = [
+        { key: 'rkjm', title: 'Dokumen RKJM', sub: '4 Tahunan', data: pRkjm },
+        { key: 'rkt', title: 'Dokumen RKT', sub: '1 Tahunan', data: pRkt },
+        { key: 'rkas', title: 'Dokumen RKAS', sub: 'Anggaran BOSP', data: pRkas }
+      ];
+
+      return `
+        <!-- Hero Ringkas -->
+        <div class="theme-gradient rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold mb-2">
+                <span>Tahun Pelajaran ${escapeHtml(state.settings.tahun_pelajaran || '2026/2027')}</span>
+                <span>•</span>
+                <span>Periode RKJM ${escapeHtml(state.settings.periode_rkjm || '2026 - 2030')}</span>
+              </div>
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold">${escapeHtml(state.settings.nama_sekolah || 'Satuan Pendidikan Anda')}</h2>
+              <p class="text-xs sm:text-sm text-white/85 mt-1 max-w-2xl">
+                Kelengkapan administrasi dokumen sekolah terpadu: unggah Profil Dapodik, Visi &amp; Misi, Rapor Pendidikan, File Contoh, dan File Skill untuk menghasilkan Dokumen RKJM, RKT, dan RKAS resmi format A4/F4.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <button onclick="openDapodikQuickUpload()" class="nav-hover-item px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow">
+                ${dap ? 'Perbarui Profil Dapodik' : '+ Unggah Profil Dapodik'}
+              </button>
+              <button onclick="openVisiMisiQuickModal()" class="nav-hover-item px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white border border-white/30 text-xs font-bold">
+                Visi &amp; Misi
+              </button>
+              <button onclick="navigateTo('rkjm')" class="nav-hover-item px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white border border-white/30 text-xs font-bold">
+                Susun Dokumen &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-5">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rata-Rata Kesiapan</p>
+            <div class="flex items-end justify-between mt-2">
+              <span class="font-display text-3xl font-extrabold theme-gradient-text">${avgProgress}%</span>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200">3 Dokumen</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 mt-3 overflow-hidden">
+              <div class="h-full theme-gradient rounded-full transition-all duration-500" style="width:${avgProgress}%"></div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Profil Dapodik</p>
+            <div class="mt-2 flex items-center justify-between">
+              <span class="font-display text-lg font-extrabold ${dap ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600'}">${dap ? 'Tersinkron' : 'Belum Ada'}</span>
+              <span class="text-xs text-slate-400">${dap ? dap.ukuran_kb + ' KB' : '-'}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-2">${dap ? escapeHtml(dap.nama_file) : 'Diperlukan untuk Profil Sekolah'}</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Berkas Sumber</p>
+            <div class="flex items-end justify-between mt-2">
+              <span class="font-display text-3xl font-extrabold">${state.files.length}</span>
+              <span class="text-[11px] text-slate-500">Skill, Rapor, Contoh, Dapodik</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Otomatis diekstrak ke penyusun dokumen</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Pagu RKAS</p>
+            <div class="mt-2">
+              <span class="font-display text-xl font-extrabold theme-gradient-text">${formatRupiah(totalAnggaran)}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">${state.rkasItems.length} item kegiatan terdata</p>
+          </div>
+        </div>
+
+        <!-- AREA GRAFIK: BAR CHART PROGRES & DOUGHNUT CHART (DONAT) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-display font-bold text-base">Chart Progres Penyusunan Dokumen</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan kesiapan bahan &amp; naskah resmi RKJM, RKT, dan RKAS</p>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800">0 – 100%</span>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="chart-progres-bar"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-display font-bold text-base">Grafik Donat Kelengkapan</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Proporsi komponen bahan &amp; dokumen selesai</p>
+              </div>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full flex items-center justify-center">
+              <canvas id="chart-kelengkapan-donut"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- RINCIAN CHECKLIST 3 DOKUMEN -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${cards.map((c) => `
+            <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h4 class="font-display font-bold text-base">${c.title}</h4>
+                    <p class="text-xs text-slate-500">${c.sub}</p>
+                  </div>
+                  <span class="font-display font-extrabold text-lg theme-gradient-text">${c.data.percent}%</span>
+                </div>
+                <ul class="space-y-2 mb-5">
+                  ${c.data.checks.map((ch) => `
+                    <li class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-xl ${ch.ok ? 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200' : 'bg-slate-100/80 dark:bg-slate-800/60 text-slate-500'}">
+                      <span>${ch.label}</span>
+                      <span class="font-bold">${ch.ok ? 'Lengkap' : 'Belum'}</span>
+                    </li>`).join('')}
+                </ul>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="navigateTo('${c.key}')" class="nav-hover-item py-2.5 px-3 rounded-xl theme-gradient text-white text-xs font-bold">
+                  Kelola ${c.key.toUpperCase()}
+                </button>
+                <button onclick="openModuleDocumentTab('${c.key}')" class="nav-hover-item py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold">
+                  Lihat Dokumen
+                </button>
+              </div>
+            </div>`).join('')}
+        </div>
+      `;
+    }
+
+    window.openModuleDocumentTab = function (modul) {
+      state.subTabs[modul] = 'dokumen';
+      navigateTo(modul);
+    };
+
+    function renderBerandaCharts() {
+      if (!window.Chart) return;
+      const barCanvas = document.getElementById('chart-progres-bar');
+      const donutCanvas = document.getElementById('chart-kelengkapan-donut');
+      if (!barCanvas || !donutCanvas) return;
+
+      if (state.charts.bar) state.charts.bar.destroy();
+      if (state.charts.donut) state.charts.donut.destroy();
+
+      const styles = getComputedStyle(document.documentElement);
+      const cFrom = styles.getPropertyValue('--grad-from').trim() || '#162a45';
+      const cVia = styles.getPropertyValue('--grad-via').trim() || '#2c5364';
+      const cTo = styles.getPropertyValue('--grad-to').trim() || '#6d9483';
+      const textColor = state.settings.dark_mode ? '#cbd5e1' : '#334155';
+      const gridColor = state.settings.dark_mode ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.07)';
+
+      const pRkjm = calculateModuleProgress('rkjm');
+      const pRkt = calculateModuleProgress('rkt');
+      const pRkas = calculateModuleProgress('rkas');
+
+      state.charts.bar = new Chart(barCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['Dokumen RKJM', 'Dokumen RKT', 'Dokumen RKAS'],
+          datasets: [{
+            label: 'Progres Kelengkapan (%)',
+            data: [pRkjm.percent, pRkt.percent, pRkas.percent],
+            backgroundColor: [cFrom, cVia, cTo],
+            borderRadius: 12,
+            maxBarThickness: 58
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: textColor, callback: (v) => v + '%' } },
+            x: { grid: { display: false }, ticks: { color: textColor, font: { weight: '600' } } }
+          }
+        }
+      });
+
+      const allChecks = [...pRkjm.checks, ...pRkt.checks, ...pRkas.checks];
+      const doneCount = allChecks.filter((c) => c.ok).length;
+      const pendingCount = allChecks.length - doneCount;
+      const docReady = [pRkjm.hasDoc, pRkt.hasDoc, pRkas.hasDoc].filter(Boolean).length;
+
+      state.charts.donut = new Chart(donutCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: ['Komponen Lengkap', 'Dokumen Terbit', 'Belum Dilengkapi'],
+          datasets: [{
+            data: [Math.max(0, doneCount - docReady), docReady, pendingCount],
+            backgroundColor: [cTo, cFrom, state.settings.dark_mode ? '#334155' : '#cbd5e1'],
+            borderWidth: 2,
+            borderColor: state.settings.dark_mode ? '#0f172a' : '#ffffff',
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, padding: 14, usePointStyle: true } }
+          }
+        }
+      });
+    }
+
+    /* =====================================================================
+       16. HALAMAN 2 & 3: MODUL DOKUMEN RKJM & RKT
+       ===================================================================== */
+    function renderFileUploadCard(modul, kategori, title, subtitle, acceptExt) {
+      const files = getModuleFiles(modul, kategori);
+      const inputId = `upload-${modul}-${kategori}`;
+      return `
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="font-display font-bold text-sm">${title}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${subtitle}</p>
+            </div>
+            <label for="${inputId}" class="nav-hover-item cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl theme-gradient text-white text-xs font-bold shrink-0 shadow">
+              <span>+ Unggah File</span>
+              <input id="${inputId}" type="file" accept="${acceptExt}" class="hidden" onchange="handleModuleFileUpload('${modul}','${kategori}', this)" />
+            </label>
+          </div>
+          ${files.length === 0 ? `
+            <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-center text-xs text-slate-500">
+              Belum ada file diunggah. Mendukung format ${escapeHtml(acceptExt)}.
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${files.map((f) => `
+                <div class="rounded-xl bg-slate-100/80 dark:bg-slate-800/70 p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate">${escapeHtml(f.nama_file)}</div>
+                      <div class="text-[11px] text-slate-500">${f.ukuran_kb} KB • Otomatis dibaca sebagai sumber dokumen</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      ${f.file_url && f.file_url !== '#' ? `<a href="${f.file_url}" target="_blank" class="nav-hover-item px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-[11px] font-bold">Buka</a>` : ''}
+                      <button onclick="confirmDeleteFile('${f.id}')" class="nav-hover-item px-2.5 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-[11px] font-bold">Hapus</button>
+                    </div>
+                  </div>
+                  <details class="text-xs">
+                    <summary class="cursor-pointer font-semibold text-teal-700 dark:text-teal-300">Lihat / Sunting Teks Ekstrak Sumber Data</summary>
+                    <textarea id="extract-${f.id}" rows="4" class="mt-2 w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">${escapeHtml(f.ekstrak_teks || '')}</textarea>
+                    <div class="mt-1.5 flex justify-end">
+                      <button onclick="saveExtractEdit('${f.id}')" class="nav-hover-item px-3 py-1.5 rounded-lg theme-gradient text-white text-[11px] font-bold">Simpan Perubahan Ekstrak</button>
+                    </div>
+                  </details>
+                </div>`).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    window.handleModuleFileUpload = async function (modul, kategori, inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      await uploadFileToModule(modul, kategori, file);
+      inputEl.value = '';
+    };
+
+    window.confirmDeleteFile = function (fileId) {
+      showConfirmModal('Hapus File Sumber?', 'File dan teks ekstraknya akan dihapus dari daftar bahan penyusunan dokumen.', () => deleteFileById(fileId));
+    };
+
+    window.saveExtractEdit = function (fileId) {
+      const val = document.getElementById(`extract-${fileId}`)?.value || '';
+      updateFileExtractText(fileId, val);
+    };
+
+    function renderDocumentModuleView(modul) {
+      const label = modul.toUpperCase();
+      const activeTab = state.subTabs[modul] || 'bahan';
+      const doc = state.documents[modul];
+      const dap = getDapodikFile();
+      const prog = calculateModuleProgress(modul);
+      const hasVisiMisi = !!(state.settings.visi_sekolah?.trim() && state.settings.misi_sekolah?.trim());
+
+      return `
+        <!-- Header Sub-Navigasi Modul -->
+        <div class="no-print glass-card rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchModuleSubTab('${modul}','bahan')" class="nav-hover-item px-4 py-2.5 rounded-xl text-xs font-bold ${activeTab === 'bahan' ? 'nav-active' : 'bg-slate-100 dark:bg-slate-800'}">
+              1. Input File Skill &amp; Sumber Data
+            </button>
+            <button onclick="switchModuleSubTab('${modul}','dokumen')" class="nav-hover-item px-4 py-2.5 rounded-xl text-xs font-bold ${activeTab === 'dokumen' ? 'nav-active' : 'bg-slate-100 dark:bg-slate-800'}">
+              2. Dokumen ${label} Resmi &amp; Cetak
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">Kesiapan: <strong class="theme-gradient-text">${prog.percent}%</strong></span>
+            <button onclick="generateOfficialDocument('${modul}', true)" ${state.isGenerating ? 'disabled' : ''} class="nav-hover-item px-4 py-2.5 rounded-xl theme-gradient text-white text-xs font-bold shadow flex items-center gap-2">
+              <span>${state.isGenerating ? 'Menyusun Dokumen...' : `Susun Dokumen ${label} Sekarang`}</span>
+            </button>
+          </div>
+        </div>
+
+        ${activeTab === 'bahan' ? `
+          <!-- Banner Sumber Bersama: Profil Dapodik & Visi Misi Sekolah -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-teal-600">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-teal-800 dark:text-teal-300">Profil Satuan Pendidikan (Dapodik)</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                  ${dap ? `Aktif: ${escapeHtml(dap.nama_file)} (${dap.ukuran_kb} KB)` : 'Belum diunggah. Unggah Profil Dapodik agar data PTK, siswa & sarpras masuk otomatis.'}
+                </p>
+              </div>
+              <button onclick="openDapodikQuickUpload()" class="nav-hover-item px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold shrink-0">
+                ${dap ? 'Ganti Dapodik' : '+ Unggah Dapodik'}
+              </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-slate-700">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Visi &amp; Misi Sekolah</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                  ${hasVisiMisi ? escapeHtml(state.settings.visi_sekolah) : 'Belum diisi. Lengkapi Visi & Misi Sekolah agar otomatis tercantum di BAB III.'}
+                </p>
+              </div>
+              <button onclick="openVisiMisiQuickModal()" class="nav-hover-item px-3.5 py-2 rounded-xl theme-gradient text-white text-xs font-bold shrink-0">
+                ${hasVisiMisi ? 'Edit Visi & Misi' : '+ Isi Visi & Misi'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Input File Prompt Skill (Berupa File .md / .txt / .docx / .pdf) -->
+          ${renderFileUploadCard(modul, 'prompt_skill', `Input File Prompt Skill (${label})`, `Unggah file Prompt Skill (.md, .txt, .docx, .pdf) untuk mengarahkan aplikasi menyusun Dokumen ${label} dari Rapor Pendidikan, File Contoh, Visi Misi & Profil Dapodik.`, '.md,.txt,.docx,.pdf,.json')}
+
+          <!-- Grid Input File Rapor Pendidikan & File Contoh -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${renderFileUploadCard(modul, 'rapor_pendidikan', `Input File Rapor Pendidikan (${label})`, 'Unggah unduhan Rapor Pendidikan (.xlsx, .pdf, .csv) sebagai sumber data capaian mutu & akar masalah.', '.pdf,.xlsx,.xls,.csv,.docx,.txt')}
+            ${renderFileUploadCard(modul, 'file_contoh', `Input File Contoh Dokumen ${label}`, 'Unggah file contoh dokumen sebelumnya (.docx, .pdf) sebagai acuan format & sistematika bab.', '.pdf,.docx,.xlsx,.csv,.txt')}
+          </div>
+
+          <!-- Aksi Generate -->
+          <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h4 class="font-display font-bold text-sm">Siap Menggabungkan Semua Sumber Data?</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Hasil disusun rapi full halaman ${escapeHtml(state.settings.ukuran_kertas || 'A4')} (Times New Roman 12pt, spasi 1,5, margin 4-3-3-3 cm, rata kiri-kanan, indent 1,25 cm).</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="generateOfficialDocument('${modul}', false)" class="nav-hover-item px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold">
+                Susun Mode Template Cepat
+              </button>
+              <button onclick="generateOfficialDocument('${modul}', true)" class="nav-hover-item px-4 py-2.5 rounded-xl theme-gradient text-white text-xs font-bold shadow-lg">
+                Susun dengan File Skill (AI)
+              </button>
+            </div>
+          </div>
+        ` : renderOfficialDocumentPreview(modul, doc)}
+      `;
+    }
+
+    function renderOfficialDocumentPreview(modul, doc) {
+      const label = modul.toUpperCase();
+      if (!doc?.konten_html) {
+        return `
+          <div class="glass-card rounded-3xl p-8 text-center space-y-3">
+            <h3 class="font-display font-bold text-lg">Dokumen ${label} Belum Disusun</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Unggah File Prompt Skill, File Rapor Pendidikan, File Contoh, Profil Dapodik, serta Visi &amp; Misi Sekolah, lalu klik tombol susun dokumen.</p>
+            <button onclick="generateOfficialDocument('${modul}', true)" class="nav-hover-item px-5 py-3 rounded-xl theme-gradient text-white text-xs font-bold shadow">
+              Susun Dokumen ${label} Sekarang
+            </button>
+          </div>
+        `;
+      }
+
+      const paperSize = state.settings.ukuran_kertas || 'A4';
+      return `
+        <!-- Toolbar Dokumen Resmi (Tidak ikut tercetak) -->
+        <div class="no-print glass-card rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Nomor Dokumen Resmi</label>
+              <input id="doc-nomor-${modul}" type="text" value="${escapeHtml(doc.nomor_dokumen || '')}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Tanggal Pengesahan</label>
+              <input id="doc-tgl-${modul}" type="date" value="${escapeHtml(doc.tanggal_pengesahan || new Date().toISOString().slice(0, 10))}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Ukuran Kertas Cetak</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="changePaperSize('A4')" class="nav-hover-item py-2 rounded-xl text-xs font-bold ${paperSize === 'A4' ? 'nav-active' : 'bg-slate-100 dark:bg-slate-800'}">A4</button>
+                <button type="button" onclick="changePaperSize('F4')" class="nav-hover-item py-2 rounded-xl text-xs font-bold ${paperSize === 'F4' ? 'nav-active' : 'bg-slate-100 dark:bg-slate-800'}">F4 / Folio</button>
+              </div>
+            </div>
+            <div class="flex items-end gap-1.5">
+              <button onclick="saveEditedOfficialDoc('${modul}')" class="nav-hover-item flex-1 py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Simpan</button>
+              <button onclick="printOfficialDocument('${modul}')" class="nav-hover-item py-2 px-2.5 rounded-xl theme-gradient text-white text-xs font-bold">Cetak PDF</button>
+              <button onclick="exportDocumentToWord('${modul}')" class="nav-hover-item py-2 px-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold">Word .doc</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Format Resmi Aktif: <strong>${paperSize === 'F4' ? 'F4 (21,5×33 cm)' : 'A4 (21×29,7 cm)'}</strong> • Times New Roman 12pt • Judul Bab 14pt Tebal • Spasi 1,5 • Ringkasan/Kutipan 1,0 • Margin 4-3-3-3 cm • Justify &amp; Indent 1,25 cm</span>
+            <span>Klik teks kertas untuk sunting langsung.</span>
+          </div>
+        </div>
+
+        <!-- Lembar Kertas A4 / F4 Editable -->
+        <div id="a4-editable-${modul}" contenteditable="true" class="a4-paper ${paperSize === 'F4' ? 'paper-f4' : ''} focus:outline-none focus:ring-2 focus:ring-teal-500">
+          ${doc.konten_html}
+        </div>
+      `;
+    }
+
+    window.saveEditedOfficialDoc = async function (modul) {
+      const editor = document.getElementById(`a4-editable-${modul}`);
+      if (!editor) return;
+      const nomor = document.getElementById(`doc-nomor-${modul}`)?.value || '';
+      const tgl = document.getElementById(`doc-tgl-${modul}`)?.value || '';
+      await saveDocumentToDB(modul, {
+        ...state.documents[modul],
+        nomor_dokumen: nomor,
+        tanggal_pengesahan: tgl,
+        konten_html: editor.innerHTML
+      });
+      showToast(`Perubahan Dokumen ${modul.toUpperCase()} berhasil disimpan.`, 'success');
+    };
+
+    /* =====================================================================
+       17. HALAMAN 4: MODUL DOKUMEN RKAS
+       ===================================================================== */
+    function renderRkasModuleView() {
+      const activeTab = state.subTabs.rkas || 'bahan';
+      const doc = state.documents.rkas;
+      const prog = calculateModuleProgress('rkas');
+      const totalPagu = state.rkasItems.reduce((a, b) => a + (Number(b.total) || 0), 0);
+
+      return `
+        <div class="no-print glass-card rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchModuleSubTab('rkas','bahan')" class="nav-hover-item px-4 py-2.5 rounded-xl text-xs font-bold ${activeTab === 'bahan' ? 'nav-active' : 'bg-slate-100 dark:bg-slate-800'}">
+              1. Rapor Pendidikan &amp; File Contoh
+            </button>
+            <button onclick="switchModuleSubTab('rkas','anggaran')" class="nav-hover-item px-4 py-2.5 rounded-xl text-xs font-bold ${activeTab === 'anggaran' ? 'nav-active' : 'bg-slate-100 dark:bg-slate-800'}">
+              2. Rincian Anggaran (${state.rkasItems.length})
+            </button>
+            <button onclick="switchModuleSubTab('rkas','dokumen')" class="nav-hover-item px-4 py-2.5 rounded-xl text-xs font-bold ${activeTab === 'dokumen' ? 'nav-active' : 'bg-slate-100 dark:bg-slate-800'}">
+              3. Dokumen RKAS Resmi &amp; Cetak
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">Kesiapan: <strong class="theme-gradient-text">${prog.percent}%</strong></span>
+            <button onclick="generateOfficialDocument('rkas', true)" ${state.isGenerating ? 'disabled' : ''} class="nav-hover-item px-4 py-2.5 rounded-xl theme-gradient text-white text-xs font-bold shadow">
+              ${state.isGenerating ? 'Menyusun...' : 'Susun Dokumen RKAS'}
+            </button>
+          </div>
+        </div>
+
+        ${activeTab === 'bahan' ? `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${renderFileUploadCard('rkas', 'rapor_pendidikan', 'Input File Rapor Pendidikan (RKAS)', 'Unggah file Rapor Pendidikan (.xlsx, .pdf, .csv) sebagai dasar pemetaan anggaran PBD.', '.pdf,.xlsx,.xls,.csv,.docx,.txt')}
+            ${renderFileUploadCard('rkas', 'file_contoh', 'Input File Contoh Dokumen RKAS', 'Unggah file contoh RKAS / ARKAS (.xlsx, .docx, .pdf) sebagai acuan format laporan.', '.pdf,.docx,.xlsx,.xls,.csv,.txt')}
+          </div>
+
+          ${renderFileUploadCard('rkas', 'prompt_skill', 'Input File Prompt Skill RKAS (Opsional)', 'Unggah file Prompt Skill (.md, .txt, .docx, .pdf) bila ingin memberi instruksi khusus penyusunan naskah & berita acara RKAS.', '.md,.txt,.docx,.pdf,.json')}
+        ` : activeTab === 'anggaran' ? `
+          <!-- Form Tambah Item RKAS + Impor Massal CSV -->
+          <div class="glass-card rounded-3xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-base">Input Rincian Kegiatan &amp; Anggaran RKAS</h3>
+                <p class="text-xs text-slate-500">Total Pagu Terdata: <strong class="theme-gradient-text">${formatRupiah(totalPagu)}</strong></p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="downloadRkasCsvTemplate()" class="nav-hover-item px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold">Unduh Template CSV</button>
+                <label class="nav-hover-item cursor-pointer px-3 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">
+                  Impor Massal (.csv)
+                  <input type="file" accept=".csv" class="hidden" onchange="importRkasCsvFile(this)" />
+                </label>
+              </div>
+            </div>
+
+            <form onsubmit="handleAddRkasItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="rkas-kode-keg" required placeholder="Kode Kegiatan (cth: 04.06.01)" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input id="rkas-kode-rek" required placeholder="Kode Rekening (cth: 5.1.02.01)" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <select id="rkas-snp" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                <option>Standar Isi</option>
+                <option>Standar Proses</option>
+                <option>Standar Kompetensi Lulusan</option>
+                <option>Pengembangan Profesi PTK</option>
+                <option>Sarana dan Prasarana</option>
+                <option>Standar Pengelolaan</option>
+                <option>Standar Pembiayaan</option>
+                <option>Standar Penilaian</option>
+              </select>
+              <input id="rkas-indikator" required placeholder="Indikator Rapor (cth: A.2 Numerasi)" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input id="rkas-uraian" required placeholder="Uraian Kegiatan / Belanja..." class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="rkas-vol" type="number" min="1" required placeholder="Volume" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                <input id="rkas-satuan" required placeholder="Satuan" value="Paket" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+              <input id="rkas-harga" type="number" min="0" required placeholder="Harga Satuan (Rp)" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <select id="rkas-tw-target" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="tw1">Distribusi: Triwulan I</option>
+                <option value="tw2">Distribusi: Triwulan II</option>
+                <option value="tw3">Distribusi: Triwulan III</option>
+                <option value="tw4">Distribusi: Triwulan IV</option>
+                <option value="merata">Bagi Rata TW I - IV</option>
+              </select>
+              <input id="rkas-sumber" value="BOS Reguler" placeholder="Sumber Dana" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="sm:col-span-2 nav-hover-item py-2.5 px-4 rounded-xl theme-gradient text-white text-xs font-bold shadow">
+                + Tambah Rincian ke RKAS
+              </button>
+            </form>
+          </div>
+
+          <!-- Tabel Rincian RKAS -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse min-w-[780px]">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500">
+                  <th class="py-2.5 px-2">Kode</th>
+                  <th class="py-2.5 px-2">Uraian &amp; Indikator Rapor</th>
+                  <th class="py-2.5 px-2">SNP</th>
+                  <th class="py-2.5 px-2 text-right">Vol x Harga</th>
+                  <th class="py-2.5 px-2 text-right">Total</th>
+                  <th class="py-2.5 px-2 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/70 dark:divide-slate-800">
+                ${state.rkasItems.length === 0 ? `
+                  <tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada rincian kegiatan RKAS. Tambahkan melalui formulir di atas atau impor file CSV.</td></tr>
+                ` : state.rkasItems.map((it) => `
+                  <tr class="hover:bg-slate-100/60 dark:hover:bg-slate-800/40">
+                    <td class="py-3 px-2 font-mono text-[11px]">${escapeHtml(it.kode_kegiatan)}<div class="text-slate-400">${escapeHtml(it.kode_rekening)}</div></td>
+                    <td class="py-3 px-2"><div class="font-bold">${escapeHtml(it.uraian)}</div><div class="text-[11px] text-teal-700 dark:text-teal-300">${escapeHtml(it.indikator_rapor)} • ${escapeHtml(it.sumber_dana)}</div></td>
+                    <td class="py-3 px-2">${escapeHtml(it.standar_snp)}</td>
+                    <td class="py-3 px-2 text-right">${it.volume} ${escapeHtml(it.satuan)} × ${formatRupiah(it.harga_satuan)}</td>
+                    <td class="py-3 px-2 text-right font-bold">${formatRupiah(it.total)}</td>
+                    <td class="py-3 px-2 text-center">
+                      <button onclick="deleteRkasItem('${it.id}')" class="nav-hover-item px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-[11px] font-bold">Hapus</button>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : renderOfficialDocumentPreview('rkas', doc)}
+      `;
+    }
+
+    window.handleAddRkasItem = async function (ev) {
+      ev.preventDefault();
+      const volume = Number(document.getElementById('rkas-vol').value) || 1;
+      const harga_satuan = Number(document.getElementById('rkas-harga').value) || 0;
+      const total = volume * harga_satuan;
+      const dist = document.getElementById('rkas-tw-target').value;
+      const tw = { tw1: 0, tw2: 0, tw3: 0, tw4: 0 };
+      if (dist === 'merata') {
+        const part = Math.floor(total / 4);
+        tw.tw1 = part; tw.tw2 = part; tw.tw3 = part; tw.tw4 = total - part * 3;
+      } else {
+        tw[dist] = total;
+      }
+
+      const payload = {
+        kode_kegiatan: document.getElementById('rkas-kode-keg').value.trim(),
+        kode_rekening: document.getElementById('rkas-kode-rek').value.trim(),
+        standar_snp: document.getElementById('rkas-snp').value,
+        indikator_rapor: document.getElementById('rkas-indikator').value.trim(),
+        uraian: document.getElementById('rkas-uraian').value.trim(),
+        volume,
+        satuan: document.getElementById('rkas-satuan').value.trim() || 'Paket',
+        harga_satuan,
+        ...tw,
+        total,
+        sumber_dana: document.getElementById('rkas-sumber').value.trim() || 'BOS Reguler'
+      };
+
+      if (IS_PREVIEW) {
+        state.rkasItems.push({ id: 'rkas-' + Date.now(), ...payload });
+      } else {
+        const { data, error } = await supabase.from('rkas_items').insert(payload).select().single();
+        if (error) { showToast('Gagal menambah item RKAS: ' + error.message, 'error'); return; }
+        state.rkasItems.push(data);
+      }
+
+      ev.target.reset();
+      updateSidebarBadges();
+      renderCurrentPage();
+      showToast('Item kegiatan RKAS berhasil ditambahkan.', 'success');
+    };
+
+    window.deleteRkasItem = async function (id) {
+      if (IS_PREVIEW) {
+        state.rkasItems = state.rkasItems.filter((i) => i.id !== id);
+      } else {
+        const { error } = await supabase.from('rkas_items').delete().eq('id', id);
+        if (error) { showToast('Gagal menghapus: ' + error.message, 'error'); return; }
+        state.rkasItems = state.rkasItems.filter((i) => i.id !== id);
+      }
+      updateSidebarBadges();
+      renderCurrentPage();
+      showToast('Item RKAS dihapus.', 'info');
+    };
+
+    /* =====================================================================
+       18. HALAMAN 5: PENGATURAN (6 TEMA SAGE-NAVY, SOUND, DAPODIK, LOGO, PWA)
+       ===================================================================== */
+    function renderSettingsView() {
+      const s = state.settings;
+      const dap = getDapodikFile();
+
+      return `
+        <!-- 1. Pilihan 6 Tema Warna Gradasi Sage & Navy + SoundFX -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base">Tema Warna — 6 Gradasi Sage &amp; Navy</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pilih nuansa warna aplikasi beserta pengaturan Sound Effect lembut &amp; Highlight Navigasi.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleSoundFX()" class="nav-hover-item px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold">
+                SoundFX: ${SoundFX.isEnabled() ? 'AKTIF' : 'MATI'}
+              </button>
+              <button onclick="toggleDarkMode()" class="nav-hover-item px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold">
+                Mode: ${s.dark_mode ? 'Gelap' : 'Terang'}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${GRADIENT_THEMES.map((t) => {
+              const active = s.theme_id === t.id;
+              return `
+                <button onclick="selectGradientTheme('${t.id}')" class="nav-hover-item text-left p-3.5 rounded-2xl border-2 transition ${active ? 'border-teal-600 ring-2 ring-teal-500/30 bg-teal-50/40 dark:bg-teal-950/30' : 'border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/50'}">
+                  <div class="h-12 w-full rounded-xl mb-2.5 shadow-inner flex items-end justify-end p-2" style="background: linear-gradient(135deg, ${t.from} 0%, ${t.via} 52%, ${t.to} 100%);">
+                    ${active ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-900">Aktif</span>' : ''}
+                  </div>
+                  <div class="font-display font-bold text-xs">${t.name}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${t.desc}</div>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- 2. File Profil Satuan Pendidikan (Dapodik) & Logo Custom -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <h3 class="font-display font-bold text-base">File Profil Satuan Pendidikan (Dapodik)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Otomatis dibaca bersama oleh modul RKJM, RKT, dan RKAS untuk mengisi data peserta didik, rombel, PTK, dan sarpras.</p>
+            ${dap ? `
+              <div class="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-bold text-emerald-900 dark:text-emerald-200 truncate">${escapeHtml(dap.nama_file)}</div>
+                  <button onclick="confirmDeleteFile('${dap.id}')" class="nav-hover-item px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">Hapus</button>
+                </div>
+                <textarea id="extract-${dap.id}" rows="4" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">${escapeHtml(dap.ekstrak_teks || '')}</textarea>
+                <div class="flex justify-end">
+                  <button onclick="saveExtractEdit('${dap.id}')" class="nav-hover-item px-3 py-1.5 rounded-lg theme-gradient text-white text-[11px] font-bold">Simpan Ekstrak Dapodik</button>
+                </div>
+              </div>
+            ` : `
+              <div class="p-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">
+                Belum ada file Profil Dapodik.
+              </div>
+            `}
+            <label class="nav-hover-item cursor-pointer w-full py-2.5 px-4 rounded-xl theme-gradient text-white text-xs font-bold flex items-center justify-center gap-2">
+              <span>${dap ? 'Ganti File Profil Dapodik (.xlsx/.pdf/.docx)' : '+ Unggah File Profil Dapodik (.xlsx/.pdf/.docx)'}</span>
+              <input type="file" accept=".xlsx,.xls,.pdf,.docx,.csv,.txt" class="hidden" onchange="handleModuleFileUpload('dapodik','profil_dapodik', this)" />
+            </label>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <h3 class="font-display font-bold text-base">Ganti Logo Sekolah (Auto-Kompresi)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Otomatis dikompresi via Canvas maks. 220px agar ringan, lalu muncul di header, sampul dokumen, dan kop cetak A4/F4.</p>
+            <div class="flex items-center gap-4">
+              <div class="w-20 h-20 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+                ${s.logo_base64 ? `<img src="${s.logo_base64}" class="w-full h-full object-contain" />` : `<span class="text-[11px] text-slate-400 font-bold">Tanpa Logo</span>`}
+              </div>
+              <div class="space-y-2 flex-1">
+                <label class="nav-hover-item cursor-pointer inline-flex items-center justify-center px-4 py-2.5 rounded-xl theme-gradient text-white text-xs font-bold">
+                  Unggah Logo Custom
+                  <input type="file" accept="image/*" class="hidden" onchange="handleUploadLogo(this)" />
+                </label>
+                ${s.logo_base64 ? `<button onclick="removeCustomLogo()" class="nav-hover-item ml-2 px-3 py-2.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Hapus</button>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Identitas Sekolah, Visi Misi, Pejabat Pengesahan & API Key AI -->
+        <form onsubmit="handleSaveSchoolSettings(event)" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base">Identitas Sekolah, Visi &amp; Misi, Pejabat Pengesahan &amp; AI</h3>
+            <button type="submit" class="nav-hover-item px-4 py-2.5 rounded-xl theme-gradient text-white text-xs font-bold shadow">Simpan Pengaturan</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div><label class="text-[11px] font-bold text-slate-500">Nama Satuan Pendidikan</label><input id="set-nama" value="${escapeHtml(s.nama_sekolah)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">NPSN</label><input id="set-npsn" value="${escapeHtml(s.npsn)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Alamat Sekolah</label><input id="set-alamat" value="${escapeHtml(s.alamat)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Kabupaten / Kota</label><input id="set-kab" value="${escapeHtml(s.kabupaten)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Provinsi</label><input id="set-prov" value="${escapeHtml(s.provinsi)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Tahun Pelajaran / Periode RKJM</label>
+              <div class="grid grid-cols-2 gap-2 mt-1">
+                <input id="set-tp" value="${escapeHtml(s.tahun_pelajaran)}" placeholder="2026/2027" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                <input id="set-periode" value="${escapeHtml(s.periode_rkjm)}" placeholder="2026 - 2030" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+            </div>
+            <div><label class="text-[11px] font-bold text-slate-500">Kepala Sekolah</label><input id="set-kepsek" value="${escapeHtml(s.kepala_sekolah)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">NIP Kepala Sekolah</label><input id="set-nip-kepsek" value="${escapeHtml(s.nip_kepala)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Bendahara BOS</label><input id="set-bendahara" value="${escapeHtml(s.bendahara)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">NIP Bendahara</label><input id="set-nip-bend" value="${escapeHtml(s.nip_bendahara)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Ketua Komite Sekolah</label><input id="set-komite" value="${escapeHtml(s.ketua_komite)}" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" /></div>
+            <div><label class="text-[11px] font-bold text-slate-500">Pengawas Pembina &amp; NIP</label>
+              <div class="grid grid-cols-2 gap-2 mt-1">
+                <input id="set-pengawas" value="${escapeHtml(s.pengawas_pembina)}" placeholder="Nama" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                <input id="set-nip-pengawas" value="${escapeHtml(s.nip_pengawas)}" placeholder="NIP" class="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+            </div>
+            <div><label class="text-[11px] font-bold text-slate-500">Ukuran Kertas Dokumen Default</label>
+              <select id="set-kertas" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="A4" ${(s.ukuran_kertas || 'A4') === 'A4' ? 'selected' : ''}>A4 (21 × 29,7 cm) — Margin 4-3-3-3 cm</option>
+                <option value="F4" ${s.ukuran_kertas === 'F4' ? 'selected' : ''}>F4 / Folio (21,5 × 33 cm) — Margin 4-3-3-3 cm</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Input Visi & Misi Sekolah -->
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Visi Sekolah</label>
+              <textarea id="set-visi" rows="3" placeholder="Tuliskan Visi resmi satuan pendidikan..." class="mt-1 w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed">${escapeHtml(s.visi_sekolah || '')}</textarea>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500">Misi Sekolah (1 poin per baris)</label>
+              <textarea id="set-misi" rows="3" placeholder="1. Menyelenggarakan pembelajaran...&#10;2. Mengembangkan budaya literasi..." class="mt-1 w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed">${escapeHtml(s.misi_sekolah || '')}</textarea>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+            <label class="text-[11px] font-bold text-slate-500">Gemini API Key (Opsional — untuk Eksekusi Penuh File Prompt Skill AI)</label>
+            <input id="set-apikey" type="password" value="${escapeHtml(s.ai_api_key || '')}" placeholder="AIzaSy... (Kosongkan jika menggunakan mode Template Otomatis)" class="mt-1 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+        </form>
+
+        <!-- 4. Kelola Akun Tim Pengembang (Khusus Admin) + Backup & Paket GitHub Pages -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <h3 class="font-display font-bold text-base">Akun Tim Pengembang (Login Hybrid)</h3>
+            <form onsubmit="handleAddTimUser(event)" class="grid grid-cols-2 gap-2">
+              <input id="tim-nama" required placeholder="Nama Lengkap" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input id="tim-jabatan" required placeholder="Jabatan (Bendahara/Guru)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input id="tim-user" required placeholder="Username" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <input id="tim-pass" required placeholder="Password" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="col-span-2 nav-hover-item py-2 rounded-xl theme-gradient text-white text-xs font-bold">+ Tambah Akun Tim</button>
+            </form>
+            <div class="space-y-2 max-h-48 overflow-y-auto">
+              ${state.usersTim.length === 0 ? '<p class="text-xs text-slate-400">Belum ada akun tim.</p>' : state.usersTim.map((u) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 text-xs">
+                  <div>
+                    <div class="font-bold">${escapeHtml(u.nama_lengkap)} <span class="text-slate-400">(${escapeHtml(u.username)})</span></div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(u.jabatan)}</div>
+                  </div>
+                  <button onclick="deleteTimUser('${u.id}')" class="nav-hover-item px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">Hapus</button>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <h3 class="font-display font-bold text-base">Backup JSON &amp; Paket PWA GitHub Pages</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Unduh cadangan data lengkap (.json) atau unduh langsung file <code class="font-mono">manifest.json</code> &amp; <code class="font-mono">sw.js</code> untuk diunggah ke repositori GitHub Pages Anda.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button onclick="exportFullBackupJson()" class="nav-hover-item py-2.5 px-3 rounded-xl bg-slate-800 text-white text-xs font-bold">Unduh Backup (.json)</button>
+              <label class="nav-hover-item cursor-pointer py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold text-center">
+                Pulihkan Backup (.json)
+                <input type="file" accept=".json" class="hidden" onchange="importFullBackupJson(this)" />
+              </label>
+              <button onclick="downloadGitHubPwaFile('manifest')" class="nav-hover-item py-2.5 px-3 rounded-xl theme-gradient text-white text-xs font-bold">Unduh manifest.json</button>
+              <button onclick="downloadGitHubPwaFile('sw')" class="nav-hover-item py-2.5 px-3 rounded-xl theme-gradient text-white text-xs font-bold">Unduh sw.js (GitHub)</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openDapodikQuickUpload = function () {
+      const dap = getDapodikFile();
+      openModal(`
+        <h3 class="font-display font-bold text-lg mb-1">Profil Satuan Pendidikan (Dapodik)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Unggah file Profil Sekolah dari Dapodik (.xlsx, .pdf, atau .docx). Seluruh data PTK, siswa, rombel, dan sarpras otomatis menjadi rujukan RKJM, RKT, dan RKAS.</p>
+        ${dap ? `<div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-xs mb-4"><strong>File aktif:</strong> ${escapeHtml(dap.nama_file)} (${dap.ukuran_kb} KB)</div>` : ''}
+        <label class="nav-hover-item cursor-pointer w-full py-3 px-4 rounded-xl theme-gradient text-white text-xs font-bold flex items-center justify-center mb-3">
+          <span>Pilih File Profil Dapodik</span>
+          <input type="file" accept=".xlsx,.xls,.pdf,.docx,.csv,.txt" class="hidden" onchange="handleDapodikModalFile(this)" />
+        </label>
+        <div class="flex justify-end">
+          <button onclick="closeModal()" class="nav-hover-item px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Tutup</button>
+        </div>
+      `);
+    };
+
+    window.handleDapodikModalFile = async function (inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      closeModal();
+      await uploadFileToModule('dapodik', 'profil_dapodik', file);
+    };
+
+    window.openVisiMisiQuickModal = function () {
+      openModal(`
+        <h3 class="font-display font-bold text-lg mb-1">Visi &amp; Misi Sekolah</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Data Visi dan Misi otomatis dimasukkan ke BAB III Dokumen RKJM, rujukan RKT, dan konteks penyusunan dokumen.</p>
+        <form onsubmit="handleSaveVisiMisiModal(event)" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Visi Sekolah</label>
+            <textarea id="modal-visi-input" rows="3" required placeholder="Tuliskan Visi resmi sekolah..." class="mt-1 w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">${escapeHtml(state.settings.visi_sekolah || '')}</textarea>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-500">Misi Sekolah (pisahkan tiap poin dengan Enter / baris baru)</label>
+            <textarea id="modal-misi-input" rows="5" required placeholder="Tuliskan poin-poin Misi sekolah..." class="mt-1 w-full p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">${escapeHtml(state.settings.misi_sekolah || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="nav-hover-item px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Batal</button>
+            <button type="submit" class="nav-hover-item px-4 py-2 rounded-xl theme-gradient text-white text-xs font-bold">Simpan Visi &amp; Misi</button>
+          </div>
+        </form>
+      `);
+    };
+
+    window.handleSaveVisiMisiModal = async function (ev) {
+      ev.preventDefault();
+      state.settings.visi_sekolah = document.getElementById('modal-visi-input').value.trim();
+      state.settings.misi_sekolah = document.getElementById('modal-misi-input').value.trim();
+      closeModal();
+      await saveSettingsToDB(false);
+      renderCurrentPage();
+    };
+
+    window.handleSaveSchoolSettings = async function (ev) {
+      ev.preventDefault();
+      state.settings.nama_sekolah = document.getElementById('set-nama').value.trim();
+      state.settings.npsn = document.getElementById('set-npsn').value.trim();
+      state.settings.alamat = document.getElementById('set-alamat').value.trim();
+      state.settings.kabupaten = document.getElementById('set-kab').value.trim();
+      state.settings.provinsi = document.getElementById('set-prov').value.trim();
+      state.settings.tahun_pelajaran = document.getElementById('set-tp').value.trim();
+      state.settings.periode_rkjm = document.getElementById('set-periode').value.trim();
+      state.settings.kepala_sekolah = document.getElementById('set-kepsek').value.trim();
+      state.settings.nip_kepala = document.getElementById('set-nip-kepsek').value.trim();
+      state.settings.bendahara = document.getElementById('set-bendahara').value.trim();
+      state.settings.nip_bendahara = document.getElementById('set-nip-bend').value.trim();
+      state.settings.ketua_komite = document.getElementById('set-komite').value.trim();
+      state.settings.pengawas_pembina = document.getElementById('set-pengawas').value.trim();
+      state.settings.nip_pengawas = document.getElementById('set-nip-pengawas').value.trim();
+      state.settings.ukuran_kertas = document.getElementById('set-kertas')?.value || 'A4';
+      state.settings.visi_sekolah = document.getElementById('set-visi')?.value.trim() || '';
+      state.settings.misi_sekolah = document.getElementById('set-misi')?.value.trim() || '';
+      state.settings.ai_api_key = document.getElementById('set-apikey').value.trim();
+      applyThemeAndPreferences();
+      await saveSettingsToDB(false);
+    };
+
+    window.handleAddTimUser = async function (ev) {
+      ev.preventDefault();
+      const payload = {
+        nama_lengkap: document.getElementById('tim-nama').value.trim(),
+        jabatan: document.getElementById('tim-jabatan').value.trim(),
+        username: document.getElementById('tim-user').value.trim(),
+        password: document.getElementById('tim-pass').value.trim(),
+        aktif: true
+      };
+      if (IS_PREVIEW) {
+        state.usersTim.unshift({ id: 'tim-' + Date.now(), ...payload });
+      } else {
+        const { data, error } = await supabase.from('users_tim').insert(payload).select().single();
+        if (error) { showToast('Gagal menambah akun tim: ' + error.message, 'error'); return; }
+        state.usersTim.unshift(data);
+      }
+      ev.target.reset();
+      renderCurrentPage();
+      showToast('Akun Tim Pengembang ditambahkan.', 'success');
+    };
+
+    window.deleteTimUser = async function (id) {
+      if (IS_PREVIEW) {
+        state.usersTim = state.usersTim.filter((u) => u.id !== id);
+      } else {
+        const { error } = await supabase.from('users_tim').delete().eq('id', id);
+        if (error) { showToast('Gagal menghapus akun: ' + error.message, 'error'); return; }
+        state.usersTim = state.usersTim.filter((u) => u.id !== id);
+      }
+      renderCurrentPage();
+      showToast('Akun tim dihapus.', 'info');
+    };
+
+    window.exportFullBackupJson = function () {
+      const data = {
+        exported_at: new Date().toISOString(),
+        settings: state.settings,
+        skills: state.skills,
+        files: state.files,
+        documents: state.documents,
+        rkasItems: state.rkasItems
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_RK2RKAS_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.', 'success');
+    };
+
+    window.importFullBackupJson = async function (inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed.settings) state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+        if (parsed.skills) state.skills = parsed.skills;
+        if (Array.isArray(parsed.files)) state.files = parsed.files;
+        if (parsed.documents) state.documents = parsed.documents;
+        if (Array.isArray(parsed.rkasItems)) state.rkasItems = parsed.rkasItems;
+        applyThemeAndPreferences();
+        renderCurrentPage();
+        showToast('Backup JSON berhasil dipulihkan.', 'success');
+      } catch (err) {
+        showToast('Format file backup JSON tidak valid.', 'error');
+      }
+      inputEl.value = '';
+    };
+
+    /* =====================================================================
+       19. GENERATOR FILE PWA GITHUB PAGES (manifest.json & sw.js) + REGISTRASI
+       ===================================================================== */
+    const ICON_SVG_DATA = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#162a45"/><stop offset="55%" stop-color="#2c5364"/><stop offset="100%" stop-color="#6d9483"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="140" fill="#ffffff">RK2</text><text x="50%" y="76%" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="56" fill="#d1fae5">RKAS</text></svg>`
+    );
+
+    const GITHUB_MANIFEST_OBJ = {
+      name: "Aplikasi RK2RKAS — Dokumen RKJM, RKT & RKAS",
+      short_name: "RK2RKAS",
+      description: "Penyusun Dokumen Resmi RKJM, RKT, dan RKAS Sekolah berbasis Rapor Pendidikan & Dapodik.",
+      start_url: "./index.html",
+      scope: "./",
+      display: "standalone",
+      background_color: "#f4f7f6",
+      theme_color: "#162a45",
+      icons: [
+        { src: ICON_SVG_DATA, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+        { src: ICON_SVG_DATA, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+      ]
+    };
+
+    const GITHUB_SW_SOURCE = `const CACHE_NAME = 'rk2rkas-pwa-v1.0.0';
+const CORE_ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.hostname.includes('supabase.co') || url.hostname.includes('googleapis.com')) return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const fetched = fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || fetched;
+    })
+  );
+});`;
+
+    window.downloadGitHubPwaFile = function (type) {
+      const content = type === 'manifest' ? JSON.stringify(GITHUB_MANIFEST_OBJ, null, 2) : GITHUB_SW_SOURCE;
+      const mime = type === 'manifest' ? 'application/json' : 'application/javascript';
+      const filename = type === 'manifest' ? 'manifest.json' : 'sw.js';
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`File ${filename} berhasil diunduh untuk GitHub Pages.`, 'success');
+    };
+
+    function registerPWA() {
+      const link = document.getElementById('pwa-manifest-link');
+      if (location.protocol === 'about:' || location.protocol === 'blob:' || location.hostname === 'localhost') {
+        if (link) link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(GITHUB_MANIFEST_OBJ));
+      }
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+    }
+
+    /* =====================================================================
+       20. INISIALISASI SAAT HALAMAN DIMUAT
+       ===================================================================== */
+    async function bootstrapApp() {
+      registerPWA();
+
+      if (IS_PREVIEW) {
+        initPreviewDummyData();
+        document.getElementById('login-preview-banner').classList.remove('hidden');
+        document.getElementById('login-preview-actions').classList.remove('hidden');
+        applyThemeAndPreferences();
+        return;
+      }
+
+      document.getElementById('login-preview-banner').remove();
+      document.getElementById('login-preview-actions').remove();
+
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          state.user = {
+            id: session.user.id,
+            name: session.user.email.split('@')[0],
+            role: 'admin',
+            emailOrUsername: session.user.email
+          };
+          await loadAllDataFromSupabase();
+          enterAppShell();
+          return;
+        }
+        const savedTim = sessionStorage.getItem('rk2rkas_tim_session');
+        if (savedTim) {
+          state.user = JSON.parse(savedTim);
+          await loadAllDataFromSupabase();
+          enterAppShell();
+          return;
+        }
+        const { data: setRows } = await supabase.from('app_settings').select('*').limit(1);
+        if (setRows && setRows.length > 0) {
+          state.settings = { ...DEFAULT_SETTINGS, ...setRows[0] };
+          applyThemeAndPreferences();
+        }
+      } catch (_) {
+        applyThemeAndPreferences();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrapApp);
+  </script>
+</body>
+</html>
